@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: docks-of-silicon-db
+    environment:
+      POSTGRES_DB: docks_of_silicon
+      POSTGRES_USER: docks_user
+      POSTGRES_PASSWORD: docks_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docks_user -d docks_of_silicon"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
