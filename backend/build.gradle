@@ -22,6 +22,8 @@ dependencies {
 	implementation libs.spring.boot.starter.jdbc
 	implementation libs.spring.boot.starter.web
 	implementation libs.spring.boot.starter.actuator
+	implementation libs.spring.boot.starter.validation
+	developmentOnly libs.spring.boot.devtools
 	implementation libs.hikari
 	implementation libs.hibernate.core
 	implementation libs.liquibase.core
