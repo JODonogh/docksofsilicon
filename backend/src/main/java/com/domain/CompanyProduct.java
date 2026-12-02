@@ -1,4 +1,4 @@
-package com.docksofsilicon.data.entity;
+package com.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

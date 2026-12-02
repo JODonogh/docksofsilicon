@@ -1,4 +1,4 @@
-package com.docksofsilicon.data.entity;
+package com.domain;
 
 public enum PaymentModel {
     PER_SEAT,
