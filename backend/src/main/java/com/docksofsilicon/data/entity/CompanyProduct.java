@@ -51,4 +51,8 @@ public class CompanyProduct {
 
     @Column(name = "unit_cost")
     private float unitCost;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "quality_type", nullable = false, length = 32)
+    private ProductQualityType qualityType = ProductQualityType.NORMAL;
 }
