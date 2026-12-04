@@ -1,8 +1,8 @@
 package com.docksofsilicon.engine.model;
 
-import com.docksofsilicon.data.entity.PaymentModel;
-import com.docksofsilicon.data.entity.ProductLifecycleState;
-import com.docksofsilicon.data.entity.ProductQualityType;
+import com.docksofsilicon.data.entity.CompanyStage;
+import com.docksofsilicon.data.entity.Honesty;
+import com.docksofsilicon.data.entity.SolvencyState;
 import lombok.Builder;
 import lombok.Data;
 
@@ -11,15 +11,48 @@ import java.util.UUID;
 
 @Data
 @Builder
-public class ProductState {
-    private UUID productId;
+public class CompanyState {
+    private UUID companyId;
     private String name;
-    private boolean ai;
-    private ProductLifecycleState lifecycleState;
-    private PaymentModel paymentModel;
-    private ProductQualityType qualityType;
-    private int valueScore;
-    private BigDecimal unitCost;
-    private BigDecimal unitPrice;
-    private long quantityDemanded;
+    private CompanyStage stage;
+    private Honesty honesty;
+    private SolvencyState solvencyState;
+    private LegalState legalState;
+
+    // Financials & Quarterly / Tax Metrics
+    private BigDecimal cash;
+    private BigDecimal debt;
+    private BigDecimal creditLimit;
+    private BigDecimal sales;
+    private BigDecimal preTaxProfit;
+    private BigDecimal effectiveTaxRate;     // e.g. 0.125 for 12.5%
+    private BigDecimal growthRate;           // e.g. 0.08 for +8%
+    private BigDecimal burnRate;             // cash burn per period
+
+    // Workforce & Product Effort
+    private int headcount;
+    private int workerDissatisfaction;     // e.g. 0..100
+    private long customerCount;
+    private int partnerCount;
+    private int partnerSatisfaction;       // e.g. 0..100
+    private BigDecimal hoursPerUnit;         // hours per employee to make a product
+
+    // Infrastructure, Inference & Data Flows
+    private BigDecimal allocatedPowerMw;
+    private BigDecimal allocatedFiberGbps;
+    private int powerConnectors;
+    private BigDecimal inferenceCapacity;
+    private long apiRateLimit;
+    private boolean subseaCableConnected;
+    private boolean crossBorderDataAllowed;
+    private String relocationThreatTarget;   // e.g. "NORDICS", "NETHERLANDS", "FRANKFURT", or null
+
+    // Strategy, Opportunity Cost & Market Perception
+    private BigDecimal innovationBudget;
+    private BigDecimal performanceEngineBudget;
+    private BigDecimal opportunityCost;
+    private BigDecimal comparativeAdvantage;
+    private BigDecimal stockPrice;
+    private BigDecimal investorSentiment;    // negative = bearish, positive = bullish
+    private boolean euInvestigationFlagged;
 }
