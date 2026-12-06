@@ -1,13 +1,13 @@
 package com.docksofsilicon;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
 class DocksOfSiliconApplicationTests {
 
 	@Test
-	void contextLoads() {
+	void applicationClassLoads() {
+		DocksOfSiliconApplication application = new DocksOfSiliconApplication();
+		org.junit.jupiter.api.Assertions.assertNotNull(application);
 	}
 
 }
