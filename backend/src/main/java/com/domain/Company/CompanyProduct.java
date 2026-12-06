@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 import com.domain.Product.ProductLifecycleState;
@@ -50,8 +51,14 @@ public class CompanyProduct {
     @Column(name = "value_score")
     private int valueScore;
 
-    @Column(name = "unit_cost")
-    private float unitCost;
+    @Column(name = "unit_cost", precision = 19, scale = 4)
+    private BigDecimal unitCost;
+
+    @Column(name = "unit_price", precision = 19, scale = 4)
+    private BigDecimal unitPrice;
+
+    @Column(name = "quantity_demanded")
+    private long quantityDemanded;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "quality_type", nullable = false, length = 32)

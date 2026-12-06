@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -42,4 +43,16 @@ public class CompanyLocation {
 
     @Column(name = "local_loyalty", length = 32)
     private int localLoyalty;
+
+    @Column(name = "allocated_power_mw", precision = 14, scale = 4)
+    private BigDecimal allocatedPowerMw;
+
+    @Column(name = "allocated_fiber_gbps", precision = 14, scale = 4)
+    private BigDecimal allocatedFiberGbps;
+
+    @Column(name = "power_connectors")
+    private int powerConnectors;
+
+    @Column(name = "subsea_cable_connected", nullable = false)
+    private boolean subseaCableConnected;
 }

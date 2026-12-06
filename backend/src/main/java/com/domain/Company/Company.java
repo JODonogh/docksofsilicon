@@ -67,6 +67,24 @@ public class Company {
     @Column(name = "customer_count")
     private Long customerCount;
 
+    @Column(name = "effective_tax_rate", precision = 7, scale = 4)
+    private BigDecimal effectiveTaxRate;
+
+    @Column(name = "growth_rate", precision = 7, scale = 4)
+    private BigDecimal growthRate;
+
+    @Column(name = "burn_rate", precision = 19, scale = 2)
+    private BigDecimal burnRate;
+
+    @Column(name = "innovation_budget", precision = 19, scale = 2)
+    private BigDecimal innovationBudget;
+
+    @Column(name = "performance_engine_budget", precision = 19, scale = 2)
+    private BigDecimal performanceEngineBudget;
+
+    @Column(name = "stock_price", precision = 19, scale = 2)
+    private BigDecimal stockPrice;
+
     @Column(name = "hours_per_unit", precision = 12, scale = 4)
     private BigDecimal hoursPerUnit;
 
