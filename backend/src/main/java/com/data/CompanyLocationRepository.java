@@ -1,7 +1,8 @@
 package com.data;
 
-import com.domain.CompanyLocation;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.domain.Company.CompanyLocation;
 
 import java.util.List;
 import java.util.UUID;

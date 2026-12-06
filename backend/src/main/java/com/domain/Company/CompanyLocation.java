@@ -1,4 +1,4 @@
-package com.domain;
+package com.domain.Company;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

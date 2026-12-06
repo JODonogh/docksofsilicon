@@ -1,4 +1,4 @@
-package com.domain;
+package com.domain.Company;
 
 public enum PaymentModel {
     PER_SEAT,

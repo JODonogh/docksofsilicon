@@ -1,8 +1,9 @@
 package com.engine.model;
 
-import com.domain.PaymentModel;
-import com.domain.ProductLifecycleState;
-import com.domain.ProductQualityType;
+import com.domain.Company.PaymentModel;
+import com.domain.Product.ProductLifecycleState;
+import com.domain.Product.ProductQualityType;
+
 import lombok.Builder;
 import lombok.Data;
 

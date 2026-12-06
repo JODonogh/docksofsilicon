@@ -1,6 +1,6 @@
 package com.engine;
 
-import com.domain.SolvencyState;
+import com.domain.Company.SolvencyState;
 import com.engine.model.CompanyState;
 
 import java.math.BigDecimal;

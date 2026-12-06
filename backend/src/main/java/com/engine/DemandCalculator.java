@@ -1,6 +1,6 @@
 package com.engine;
 
-import com.domain.ProductQualityType;
+import com.domain.Product.ProductQualityType;
 import com.engine.model.ProductState;
 
 import java.math.BigDecimal;

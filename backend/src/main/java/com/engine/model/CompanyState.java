@@ -1,8 +1,9 @@
 package com.engine.model;
 
-import com.domain.CompanyStage;
-import com.domain.Honesty;
-import com.domain.SolvencyState;
+import com.domain.Company.CompanyStage;
+import com.domain.Company.Honesty;
+import com.domain.Company.SolvencyState;
+
 import lombok.Builder;
 import lombok.Data;
 

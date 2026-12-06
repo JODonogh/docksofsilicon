@@ -1,4 +1,4 @@
-package com.domain;
+package com.domain.Company;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,6 +15,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.util.UUID;
+
+import com.domain.Product.ProductLifecycleState;
+import com.domain.Product.ProductQualityType;
 
 @Entity
 @Table(name = "company_products")
