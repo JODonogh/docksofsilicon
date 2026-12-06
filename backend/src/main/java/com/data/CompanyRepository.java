@@ -1,6 +1,6 @@
-package com.docksofsilicon.data.repository;
+package com.data;
 
-import com.docksofsilicon.data.entity.Company;
+import com.domain.Company;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;

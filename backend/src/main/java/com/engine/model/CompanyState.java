@@ -1,8 +1,8 @@
-package com.docksofsilicon.engine.model;
+package com.engine.model;
 
-import com.docksofsilicon.data.entity.CompanyStage;
-import com.docksofsilicon.data.entity.Honesty;
-import com.docksofsilicon.data.entity.SolvencyState;
+import com.domain.CompanyStage;
+import com.domain.Honesty;
+import com.domain.SolvencyState;
 import lombok.Builder;
 import lombok.Data;
 

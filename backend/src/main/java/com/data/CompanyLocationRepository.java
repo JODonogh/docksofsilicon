@@ -1,6 +1,6 @@
-package com.docksofsilicon.data.repository;
+package com.data;
 
-import com.docksofsilicon.data.entity.CompanyLocation;
+import com.domain.CompanyLocation;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

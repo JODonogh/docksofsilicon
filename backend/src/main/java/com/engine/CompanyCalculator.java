@@ -1,8 +1,7 @@
-package com.docksofsilicon.engine.calculator;
+package com.engine;
 
-import com.docksofsilicon.data.entity.SolvencyState;
-import com.docksofsilicon.engine.model.CompanyState;
-import com.docksofsilicon.engine.model.LegalState;
+import com.domain.SolvencyState;
+import com.engine.model.CompanyState;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
