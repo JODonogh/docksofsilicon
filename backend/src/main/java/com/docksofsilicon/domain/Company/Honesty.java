@@ -1,4 +1,4 @@
-package com.domain.Company;
+package com.docksofsilicon.domain.company;
 
 public enum Honesty {
     HONEST,

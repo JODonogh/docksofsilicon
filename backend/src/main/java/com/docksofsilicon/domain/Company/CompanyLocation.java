@@ -1,4 +1,4 @@
-package com.domain.Company;
+package com.docksofsilicon.domain.company;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

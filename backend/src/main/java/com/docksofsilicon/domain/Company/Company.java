@@ -1,4 +1,4 @@
-package com.domain.Company;
+package com.docksofsilicon.domain.company;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

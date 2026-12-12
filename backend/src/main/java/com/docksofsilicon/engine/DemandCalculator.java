@@ -1,7 +1,7 @@
-package com.engine;
+package com.docksofsilicon.engine;
 
-import com.domain.Product.ProductQualityType;
-import com.engine.model.ProductState;
+import com.docksofsilicon.domain.product.ProductQualityType;
+import com.docksofsilicon.engine.model.ProductState;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

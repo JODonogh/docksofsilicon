@@ -1,14 +1,14 @@
-package com.engine.model;
-
-import com.domain.Company.CompanyStage;
-import com.domain.Company.Honesty;
-import com.domain.Company.SolvencyState;
+package com.docksofsilicon.engine.model;
 
 import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+
+import com.docksofsilicon.domain.company.CompanyStage;
+import com.docksofsilicon.domain.company.Honesty;
+import com.docksofsilicon.domain.company.SolvencyState;
 
 @Data
 @Builder

@@ -1,4 +1,4 @@
-package com.domain.Product;
+package com.docksofsilicon.domain.product;
 
 public enum ProductQualityType {
     NORMAL,

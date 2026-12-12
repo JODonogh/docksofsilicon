@@ -1,8 +1,8 @@
-package com.engine.model;
+package com.docksofsilicon.engine.model;
 
-import com.domain.Company.PaymentModel;
-import com.domain.Product.ProductLifecycleState;
-import com.domain.Product.ProductQualityType;
+import com.docksofsilicon.domain.company.PaymentModel;
+import com.docksofsilicon.domain.product.ProductLifecycleState;
+import com.docksofsilicon.domain.product.ProductQualityType;
 
 import lombok.Builder;
 import lombok.Data;

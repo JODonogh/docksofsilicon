@@ -1,4 +1,4 @@
-package com.engine.model;
+package com.docksofsilicon.engine.model;
 
 public enum LegalState {
     COMPLIANT,

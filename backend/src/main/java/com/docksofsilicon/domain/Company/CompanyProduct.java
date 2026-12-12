@@ -1,4 +1,4 @@
-package com.domain.Company;
+package com.docksofsilicon.domain.company;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,8 +17,8 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import com.domain.Product.ProductLifecycleState;
-import com.domain.Product.ProductQualityType;
+import com.docksofsilicon.domain.product.ProductLifecycleState;
+import com.docksofsilicon.domain.product.ProductQualityType;
 
 @Entity
 @Table(name = "company_products")
