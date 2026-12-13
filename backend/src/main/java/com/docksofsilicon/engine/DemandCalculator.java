@@ -8,6 +8,34 @@ import java.math.RoundingMode;
 
 public class DemandCalculator {
 
+    private static final BigDecimal PRICE_SENSITIVITY = new BigDecimal("0.5");
+
+    /**
+     * Adjusts quantity demanded for a proposed price using the product's current unit price.
+     */
+    public static void applyPriceEffect(ProductState product, BigDecimal newPrice) {
+        if (product == null || product.getUnitPrice() == null || newPrice == null) {
+            return;
+        }
+
+        BigDecimal originalPrice = product.getUnitPrice();
+        if (originalPrice.signum() <= 0 || newPrice.signum() < 0) {
+            throw new IllegalArgumentException("Original price must be positive and new price must be non-negative");
+        }
+
+        BigDecimal priceDifference = newPrice.subtract(originalPrice);
+        // Keep the original price as the denominator so rounding happens only at the whole-unit result.
+        BigDecimal multiplierNumerator = originalPrice.subtract(PRICE_SENSITIVITY.multiply(priceDifference))
+                .max(BigDecimal.ZERO);
+        BigDecimal newQuantityDemanded = BigDecimal.valueOf(product.getQuantityDemanded())
+                .multiply(multiplierNumerator)
+                .divide(originalPrice, 0, RoundingMode.HALF_UP)
+                .max(BigDecimal.ZERO)
+                .min(BigDecimal.valueOf(Long.MAX_VALUE));
+
+        product.setQuantityDemanded(newQuantityDemanded.longValueExact());
+    }
+
     /**
      * Adjusts demand based on percentage change in consumer/customer income.
      * - NORMAL goods: income up -> demand up; income down -> demand down
