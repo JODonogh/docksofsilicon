@@ -2,6 +2,7 @@ package com.docksofsilicon.engine;
 
 import com.docksofsilicon.domain.company.SolvencyState;
 import com.docksofsilicon.engine.model.CompanyState;
+import com.docksofsilicon.engine.model.ProductState;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -9,40 +10,44 @@ import java.util.List;
 
 public class CompanyCalculator {
 
+    private static final double PRODUCT_VALUE_LOSS_SENSITIVITY = 0.5;
+
     private static final BigDecimal HIGH_PROFIT_PER_EMPLOYEE_THRESHOLD = new BigDecimal("500000.00");
     private static final BigDecimal HIGH_SALES_THRESHOLD = new BigDecimal("5000000.00");
     private static final BigDecimal HIGH_PROFIT_THRESHOLD = new BigDecimal("2000000.00");
 
     /**
-     * When products lose value, trigger layoffs, debt restructuring, and tax relief.
+     * Reduces a product's monetary value and its quantity demanded.
      */
-    public static void applyProductValueLoss(CompanyState company, int lostValuePoints) {
-        if (company == null || lostValuePoints <= 0) {
+    public static void applyProductValueLoss(ProductState product, int lossPercentage) {
+        applyProductValueLoss(product, lossPercentage, PRODUCT_VALUE_LOSS_SENSITIVITY);
+    }
+
+    static void applyProductValueLoss(ProductState product, int lossPercentage, double sensitivity) {
+        if (lossPercentage < 0 || lossPercentage > 100) {
+            throw new IllegalArgumentException("Loss percentage must be between 0 and 100");
+        }
+        if (!Double.isFinite(sensitivity) || sensitivity < 0) {
+            throw new IllegalArgumentException("Sensitivity must be finite and non-negative");
+        }
+        if (product == null || product.getProductValue() == null) {
             return;
         }
 
-        // Layoffs proportional to lost product value (at least 1 if headcount > 1)
-        int currentHeadcount = company.getHeadcount();
-        if (currentHeadcount > 1) {
-            int layoffs = Math.max(1, (currentHeadcount * lostValuePoints) / 100);
-            company.setHeadcount(Math.max(1, currentHeadcount - layoffs));
+        BigDecimal lossRatio = BigDecimal.valueOf(lossPercentage).movePointLeft(2);
+        BigDecimal newProductValue = product.getProductValue().multiply(BigDecimal.ONE.subtract(lossRatio));
+        BigDecimal quantityMultiplier = BigDecimal.ONE.subtract(BigDecimal.valueOf(sensitivity).multiply(lossRatio));
+        long newQuantityDemanded = newProductValue.signum() == 0 ? 0
+                : BigDecimal.valueOf(product.getQuantityDemanded())
+                        .multiply(quantityMultiplier)
+                        .max(BigDecimal.ZERO)
+                        .setScale(0, RoundingMode.HALF_UP)
+                        .longValueExact();
+
+        if (lossPercentage != 0) {
+            product.setProductValue(newProductValue);
         }
-
-        // Restructure debt: reduce immediate debt burden slightly while raising borrowing cost/spread
-        BigDecimal debt = zeroIfNull(company.getDebt());
-        if (debt.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal restructured = debt.multiply(new BigDecimal("0.90")).setScale(2, RoundingMode.HALF_UP);
-            company.setDebt(restructured);
-        }
-
-        // Lower effective tax rate during distress/value loss
-        BigDecimal currentTaxRate = company.getEffectiveTaxRate() != null
-                ? company.getEffectiveTaxRate()
-                : new BigDecimal("0.2000");
-        company.setEffectiveTaxRate(currentTaxRate.subtract(new BigDecimal("0.0250")).max(new BigDecimal("0.0500")));
-
-        // Increase worker dissatisfaction on layoffs
-        company.setWorkerDissatisfaction(clamp0To100(company.getWorkerDissatisfaction() + 10));
+        product.setQuantityDemanded(newQuantityDemanded);
     }
 
     /**
