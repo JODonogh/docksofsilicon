@@ -1,6 +1,6 @@
 package com.docksofsilicon.domain.product;
 
-public enum ProductQualityType {
+public enum ProductDemandType {
     NORMAL,
     INFERIOR
 }

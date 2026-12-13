@@ -2,7 +2,7 @@ package com.docksofsilicon.engine.model;
 
 import com.docksofsilicon.domain.company.PaymentModel;
 import com.docksofsilicon.domain.product.ProductLifecycleState;
-import com.docksofsilicon.domain.product.ProductQualityType;
+import com.docksofsilicon.domain.product.ProductDemandType;
 
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +18,7 @@ public class ProductState {
     private boolean ai;
     private ProductLifecycleState lifecycleState;
     private PaymentModel paymentModel;
-    private ProductQualityType qualityType;
+    private ProductDemandType qualityType;
     private int valueScore;
     private BigDecimal unitCost;
     private BigDecimal unitPrice;

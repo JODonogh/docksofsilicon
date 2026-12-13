@@ -1,6 +1,6 @@
 package com.docksofsilicon.engine;
 
-import com.docksofsilicon.domain.product.ProductQualityType;
+import com.docksofsilicon.domain.product.ProductDemandType;
 import com.docksofsilicon.engine.model.ProductState;
 
 import java.math.BigDecimal;
@@ -29,9 +29,9 @@ public class DemandCalculator {
             return;
         }
 
-        ProductQualityType quality = product.getQualityType() != null
+        ProductDemandType quality = product.getQualityType() != null
                 ? product.getQualityType()
-                : ProductQualityType.NORMAL;
+                : ProductDemandType.NORMAL;
 
         BigDecimal rawEffect = incomeChangeRatio.multiply(incomeElasticity);
         BigDecimal signedEffect = switch (quality) {

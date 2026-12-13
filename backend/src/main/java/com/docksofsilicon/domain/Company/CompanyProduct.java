@@ -18,7 +18,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import com.docksofsilicon.domain.product.ProductLifecycleState;
-import com.docksofsilicon.domain.product.ProductQualityType;
+import com.docksofsilicon.domain.product.ProductDemandType;
 
 @Entity
 @Table(name = "company_products")
@@ -62,5 +62,5 @@ public class CompanyProduct {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "quality_type", nullable = false, length = 32)
-    private ProductQualityType qualityType = ProductQualityType.NORMAL;
+    private ProductDemandType qualityType = ProductDemandType.NORMAL;
 }
