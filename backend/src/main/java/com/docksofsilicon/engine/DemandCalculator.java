@@ -11,29 +11,33 @@ public class DemandCalculator {
     private static final BigDecimal PRICE_SENSITIVITY = new BigDecimal("0.5");
 
     /**
-     * Adjusts quantity demanded for a proposed price using the product's current unit price.
+     * Calculates quantity demanded after a change from the original price to the new price.
      */
-    public static void applyPriceEffect(ProductState product, BigDecimal newPrice) {
-        if (product == null || product.getUnitPrice() == null || newPrice == null) {
-            return;
+    public static long applyPriceEffect(
+            BigDecimal originalPrice, BigDecimal newPrice, long originalQuantityDemanded
+    ) {
+        if (originalPrice == null || newPrice == null) {
+            return originalQuantityDemanded;
         }
-
-        BigDecimal originalPrice = product.getUnitPrice();
-        if (originalPrice.signum() <= 0 || newPrice.signum() < 0) {
+        if (originalPrice.compareTo(BigDecimal.ZERO) <= 0 || newPrice.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Original price must be positive and new price must be non-negative");
         }
 
         BigDecimal priceDifference = newPrice.subtract(originalPrice);
+        BigDecimal sensitivityAdjustedDifference = PRICE_SENSITIVITY.multiply(priceDifference);
         // Keep the original price as the denominator so rounding happens only at the whole-unit result.
-        BigDecimal multiplierNumerator = originalPrice.subtract(PRICE_SENSITIVITY.multiply(priceDifference))
-                .max(BigDecimal.ZERO);
-        BigDecimal newQuantityDemanded = BigDecimal.valueOf(product.getQuantityDemanded())
-                .multiply(multiplierNumerator)
-                .divide(originalPrice, 0, RoundingMode.HALF_UP)
-                .max(BigDecimal.ZERO)
-                .min(BigDecimal.valueOf(Long.MAX_VALUE));
+        BigDecimal quantityMultiplierNumerator = originalPrice.subtract(sensitivityAdjustedDifference);
+        if (quantityMultiplierNumerator.compareTo(BigDecimal.ZERO) <= 0) {
+            return 0;
+        }
 
-        product.setQuantityDemanded(newQuantityDemanded.longValueExact());
+        BigDecimal newQuantityDemanded = BigDecimal.valueOf(originalQuantityDemanded)
+                .multiply(quantityMultiplierNumerator)
+                .divide(originalPrice, 0, RoundingMode.HALF_UP);
+
+        return newQuantityDemanded.max(BigDecimal.ZERO)
+                .min(BigDecimal.valueOf(Long.MAX_VALUE))
+                .longValueExact();
     }
 
     /**
