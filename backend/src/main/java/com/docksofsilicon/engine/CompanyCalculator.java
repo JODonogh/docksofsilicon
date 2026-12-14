@@ -2,7 +2,6 @@ package com.docksofsilicon.engine;
 
 import com.docksofsilicon.domain.company.SolvencyState;
 import com.docksofsilicon.engine.model.CompanyState;
-import com.docksofsilicon.engine.model.ProductState;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -16,16 +15,20 @@ public class CompanyCalculator {
     private static final BigDecimal HIGH_SALES_THRESHOLD = new BigDecimal("5000000.00");
     private static final BigDecimal HIGH_PROFIT_THRESHOLD = new BigDecimal("2000000.00");
 
+    public record ProductValueLossResult(BigDecimal productValue, long quantityDemanded) {}
+
     /**
-     * Reduces a product's monetary value and its quantity demanded.
+     * Calculates the monetary value and quantity demanded after a loss.
      */
-    public static void applyProductValueLoss(ProductState product, int lossPercentage) {
-        BigDecimal originalProductValue = product == null ? null : product.getProductValue();
-        applyProductValueLoss(product, originalProductValue, lossPercentage, PRODUCT_VALUE_LOSS_SENSITIVITY);
+    public static ProductValueLossResult applyProductValueLoss(
+            BigDecimal originalProductValue, long originalQuantityDemanded, int lossPercentage
+    ) {
+        return applyProductValueLoss(
+                originalProductValue, originalQuantityDemanded, lossPercentage, PRODUCT_VALUE_LOSS_SENSITIVITY);
     }
 
-    static void applyProductValueLoss(
-            ProductState product, BigDecimal originalProductValue, int lossPercentage, double sensitivity
+    static ProductValueLossResult applyProductValueLoss(
+            BigDecimal originalProductValue, long originalQuantityDemanded, int lossPercentage, double sensitivity
     ) {
         if (lossPercentage < 0 || lossPercentage > 100) {
             throw new IllegalArgumentException("Loss percentage must be between 0 and 100");
@@ -33,8 +36,8 @@ public class CompanyCalculator {
         if (!Double.isFinite(sensitivity) || sensitivity < 0) {
             throw new IllegalArgumentException("Sensitivity must be finite and non-negative");
         }
-        if (product == null || originalProductValue == null) {
-            return;
+        if (originalProductValue == null) {
+            return new ProductValueLossResult(null, originalQuantityDemanded);
         }
 
         double lossRatio = lossPercentage / 100.0;
@@ -47,15 +50,14 @@ public class CompanyCalculator {
 
         long newQuantityDemanded = 0;
         if (newProductValue.compareTo(BigDecimal.ZERO) != 0 && retainedQuantityRatio > 0) {
-            newQuantityDemanded = BigDecimal.valueOf(product.getQuantityDemanded())
+            newQuantityDemanded = BigDecimal.valueOf(originalQuantityDemanded)
                     .multiply(BigDecimal.valueOf(retainedQuantityRatio))
                     .max(BigDecimal.ZERO)
                     .setScale(0, RoundingMode.HALF_UP)
                     .longValueExact();
         }
 
-        product.setProductValue(newProductValue);
-        product.setQuantityDemanded(newQuantityDemanded);
+        return new ProductValueLossResult(newProductValue, newQuantityDemanded);
     }
 
     /**
