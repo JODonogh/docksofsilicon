@@ -34,16 +34,17 @@ public class CompanyCalculator {
             return;
         }
 
-        BigDecimal lossRatio = BigDecimal.valueOf(lossPercentage).divide(BigDecimal.valueOf(100));
-        BigDecimal retainedValueRatio = BigDecimal.ONE.subtract(lossRatio);
-        BigDecimal newProductValue = product.getProductValue().multiply(retainedValueRatio);
+        double lossRatio = lossPercentage / 100.0;
+        double retainedValueRatio = 1.0 - lossRatio;
+        double retainedQuantityRatio = 1.0 - sensitivity * lossRatio;
+
+        BigDecimal newProductValue = product.getProductValue()
+                .multiply(BigDecimal.valueOf(retainedValueRatio));
 
         long newQuantityDemanded = 0;
-        if (newProductValue.compareTo(BigDecimal.ZERO) != 0) {
-            BigDecimal quantityLossRatio = BigDecimal.valueOf(sensitivity).multiply(lossRatio);
-            BigDecimal retainedQuantityRatio = BigDecimal.ONE.subtract(quantityLossRatio);
+        if (newProductValue.compareTo(BigDecimal.ZERO) != 0 && retainedQuantityRatio > 0) {
             newQuantityDemanded = BigDecimal.valueOf(product.getQuantityDemanded())
-                    .multiply(retainedQuantityRatio)
+                    .multiply(BigDecimal.valueOf(retainedQuantityRatio))
                     .max(BigDecimal.ZERO)
                     .setScale(0, RoundingMode.HALF_UP)
                     .longValueExact();

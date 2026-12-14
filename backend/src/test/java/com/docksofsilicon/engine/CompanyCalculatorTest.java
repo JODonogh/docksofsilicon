@@ -48,17 +48,19 @@ class CompanyCalculatorTest {
         // Given
         ProductState product = ProductState.builder()
                 .productValue(new BigDecimal("100"))
+                .unitPrice(new BigDecimal("125"))
                 .quantityDemanded(1_000)
                 .build();
         int lossPercentage = 75;
         double sensitivity = 2.0;
 
-        // When
+        // When the stored monetary value (productValue) falls by 75% at sensitivity 2.0
         CompanyCalculator.applyProductValueLoss(product, lossPercentage, sensitivity);
 
         // Then
         assertEquals(0, new BigDecimal("25").compareTo(product.getProductValue()),
                 "Product value should be €25");
+        assertEquals(new BigDecimal("125"), product.getUnitPrice());
         assertEquals(0L, product.getQuantityDemanded(),
                 "Quantity demanded should be floored at zero");
     }
