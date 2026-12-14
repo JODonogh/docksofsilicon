@@ -20,17 +20,20 @@ public class CompanyCalculator {
      * Reduces a product's monetary value and its quantity demanded.
      */
     public static void applyProductValueLoss(ProductState product, int lossPercentage) {
-        applyProductValueLoss(product, lossPercentage, PRODUCT_VALUE_LOSS_SENSITIVITY);
+        BigDecimal originalProductValue = product == null ? null : product.getProductValue();
+        applyProductValueLoss(product, originalProductValue, lossPercentage, PRODUCT_VALUE_LOSS_SENSITIVITY);
     }
 
-    static void applyProductValueLoss(ProductState product, int lossPercentage, double sensitivity) {
+    static void applyProductValueLoss(
+            ProductState product, BigDecimal originalProductValue, int lossPercentage, double sensitivity
+    ) {
         if (lossPercentage < 0 || lossPercentage > 100) {
             throw new IllegalArgumentException("Loss percentage must be between 0 and 100");
         }
         if (!Double.isFinite(sensitivity) || sensitivity < 0) {
             throw new IllegalArgumentException("Sensitivity must be finite and non-negative");
         }
-        if (product == null || product.getProductValue() == null) {
+        if (product == null || originalProductValue == null) {
             return;
         }
 
@@ -38,8 +41,9 @@ public class CompanyCalculator {
         double retainedValueRatio = 1.0 - lossRatio;
         double retainedQuantityRatio = 1.0 - sensitivity * lossRatio;
 
-        BigDecimal newProductValue = product.getProductValue()
-                .multiply(BigDecimal.valueOf(retainedValueRatio));
+        BigDecimal newProductValue = lossPercentage == 0
+                ? originalProductValue
+                : originalProductValue.multiply(BigDecimal.valueOf(retainedValueRatio));
 
         long newQuantityDemanded = 0;
         if (newProductValue.compareTo(BigDecimal.ZERO) != 0 && retainedQuantityRatio > 0) {
@@ -50,9 +54,7 @@ public class CompanyCalculator {
                     .longValueExact();
         }
 
-        if (lossPercentage != 0) {
-            product.setProductValue(newProductValue);
-        }
+        product.setProductValue(newProductValue);
         product.setQuantityDemanded(newQuantityDemanded);
     }
 

@@ -29,7 +29,7 @@ class CompanyCalculatorTest {
     void appliesSensitivityToQuantityDemanded(double sensitivity, long quantity) {
         ProductState product = givenProduct();
 
-        CompanyCalculator.applyProductValueLoss(product, 20, sensitivity);
+        CompanyCalculator.applyProductValueLoss(product, product.getProductValue(), 20, sensitivity);
 
         assertProductState(product, "80", quantity);
     }
@@ -38,7 +38,7 @@ class CompanyCalculatorTest {
     void completeLossForcesZeroQuantityAtZeroSensitivity() {
         ProductState product = givenProduct();
 
-        CompanyCalculator.applyProductValueLoss(product, 100, 0.0);
+        CompanyCalculator.applyProductValueLoss(product, product.getProductValue(), 100, 0.0);
 
         assertProductState(product, "0", 0);
     }
@@ -54,8 +54,9 @@ class CompanyCalculatorTest {
         int lossPercentage = 75;
         double sensitivity = 2.0;
 
-        // When the stored monetary value (productValue) falls by 75% at sensitivity 2.0
-        CompanyCalculator.applyProductValueLoss(product, lossPercentage, sensitivity);
+        // When
+        CompanyCalculator.applyProductValueLoss(
+                product, product.getProductValue(), lossPercentage, sensitivity);
 
         // Then
         assertEquals(0, new BigDecimal("25").compareTo(product.getProductValue()),
@@ -82,7 +83,7 @@ class CompanyCalculatorTest {
         ProductState product = givenProduct();
 
         assertThrows(IllegalArgumentException.class,
-                () -> CompanyCalculator.applyProductValueLoss(product, 20, sensitivity));
+                () -> CompanyCalculator.applyProductValueLoss(product, product.getProductValue(), 20, sensitivity));
 
         assertEquals(givenProduct(), product);
     }
