@@ -15,12 +15,12 @@ class CompanyCalculatorTest {
 
     @ParameterizedTest
     @CsvSource({"20, 80, 900", "0, 100, 1000", "100, 0, 0"})
-    void appliesValueLossWithDefaultSensitivity(int percentage, String value, long quantity) {
+    void appliesValueLossWithDefaultSensitivity(int percentage, String expectedProductValue, long quantity) {
         ProductState product = givenProduct();
 
         CompanyCalculator.applyProductValueLoss(product, percentage);
 
-        assertProductState(product, value, quantity);
+        assertProductState(product, expectedProductValue, quantity);
         assertEquals(new BigDecimal("125"), product.getUnitPrice());
     }
 
@@ -45,11 +45,22 @@ class CompanyCalculatorTest {
 
     @Test
     void clampsQuantityAtZeroWhileProductStillHasValue() {
-        ProductState product = givenProduct();
+        // Given
+        ProductState product = ProductState.builder()
+                .productValue(new BigDecimal("100"))
+                .quantityDemanded(1_000)
+                .build();
+        int lossPercentage = 75;
+        double sensitivity = 2.0;
 
-        CompanyCalculator.applyProductValueLoss(product, 75, 2.0);
+        // When
+        CompanyCalculator.applyProductValueLoss(product, lossPercentage, sensitivity);
 
-        assertProductState(product, "25", 0);
+        // Then
+        assertEquals(0, new BigDecimal("25").compareTo(product.getProductValue()),
+                "Product value should be €25");
+        assertEquals(0L, product.getQuantityDemanded(),
+                "Quantity demanded should be floored at zero");
     }
 
     @ParameterizedTest
@@ -82,8 +93,8 @@ class CompanyCalculatorTest {
                 .build();
     }
 
-    private static void assertProductState(ProductState product, String value, long quantity) {
-        assertEquals(0, new BigDecimal(value).compareTo(product.getProductValue()));
+    private static void assertProductState(ProductState product, String expectedProductValue, long quantity) {
+        assertEquals(0, new BigDecimal(expectedProductValue).compareTo(product.getProductValue()));
         assertEquals(quantity, product.getQuantityDemanded());
     }
 }

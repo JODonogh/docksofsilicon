@@ -34,15 +34,20 @@ public class CompanyCalculator {
             return;
         }
 
-        BigDecimal lossRatio = BigDecimal.valueOf(lossPercentage).movePointLeft(2);
-        BigDecimal newProductValue = product.getProductValue().multiply(BigDecimal.ONE.subtract(lossRatio));
-        BigDecimal quantityMultiplier = BigDecimal.ONE.subtract(BigDecimal.valueOf(sensitivity).multiply(lossRatio));
-        long newQuantityDemanded = newProductValue.signum() == 0 ? 0
-                : BigDecimal.valueOf(product.getQuantityDemanded())
-                        .multiply(quantityMultiplier)
-                        .max(BigDecimal.ZERO)
-                        .setScale(0, RoundingMode.HALF_UP)
-                        .longValueExact();
+        BigDecimal lossRatio = BigDecimal.valueOf(lossPercentage).divide(BigDecimal.valueOf(100));
+        BigDecimal retainedValueRatio = BigDecimal.ONE.subtract(lossRatio);
+        BigDecimal newProductValue = product.getProductValue().multiply(retainedValueRatio);
+
+        long newQuantityDemanded = 0;
+        if (newProductValue.compareTo(BigDecimal.ZERO) != 0) {
+            BigDecimal quantityLossRatio = BigDecimal.valueOf(sensitivity).multiply(lossRatio);
+            BigDecimal retainedQuantityRatio = BigDecimal.ONE.subtract(quantityLossRatio);
+            newQuantityDemanded = BigDecimal.valueOf(product.getQuantityDemanded())
+                    .multiply(retainedQuantityRatio)
+                    .max(BigDecimal.ZERO)
+                    .setScale(0, RoundingMode.HALF_UP)
+                    .longValueExact();
+        }
 
         if (lossPercentage != 0) {
             product.setProductValue(newProductValue);
