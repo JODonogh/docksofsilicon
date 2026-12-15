@@ -8,6 +8,43 @@ import java.math.RoundingMode;
 
 public class DemandCalculator {
 
+    private static final BigDecimal PRICE_SENSITIVITY = new BigDecimal("0.5");
+
+    /**
+     * Calculates quantity demanded after a change from the original price to the new price.
+     */
+    public static long applyPriceEffect(
+            BigDecimal originalPrice, BigDecimal newPrice, long originalQuantityDemanded
+    ) {
+        if (originalPrice == null || newPrice == null) {
+            return originalQuantityDemanded;
+        }
+        if (originalPrice.compareTo(BigDecimal.ZERO) <= 0 || newPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Original price must be positive and new price must be non-negative");
+        }
+
+        // Find how much the price went up or down.
+        BigDecimal priceDifference = newPrice.subtract(originalPrice);
+        // At sensitivity 0.5, quantity responds to half the relative price change.
+        BigDecimal sensitivityAdjustedDifference = PRICE_SENSITIVITY.multiply(priceDifference);
+        // The quantity multiplier is (original price - adjusted change) / original price.
+        BigDecimal quantityMultiplierNumerator = originalPrice.subtract(sensitivityAdjustedDifference);
+        // If the multiplier is zero or negative, quantity demanded is zero.
+        if (quantityMultiplierNumerator.compareTo(BigDecimal.ZERO) <= 0) {
+            return 0;
+        }
+
+        // Apply the multiplier and round once, when converting to whole units.
+        BigDecimal newQuantityDemanded = BigDecimal.valueOf(originalQuantityDemanded)
+                .multiply(quantityMultiplierNumerator)
+                .divide(originalPrice, 0, RoundingMode.HALF_UP);
+
+        // Keep the result between zero and the largest whole-unit count a long can store.
+        return newQuantityDemanded.max(BigDecimal.ZERO)
+                .min(BigDecimal.valueOf(Long.MAX_VALUE))
+                .longValueExact();
+    }
+
     /**
      * Adjusts demand based on percentage change in consumer/customer income.
      * - NORMAL goods: income up -> demand up; income down -> demand down
