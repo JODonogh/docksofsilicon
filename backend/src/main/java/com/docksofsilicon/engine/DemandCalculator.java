@@ -23,18 +23,23 @@ public class DemandCalculator {
             throw new IllegalArgumentException("Original price must be positive and new price must be non-negative");
         }
 
+        // Find how much the price went up or down.
         BigDecimal priceDifference = newPrice.subtract(originalPrice);
+        // At sensitivity 0.5, quantity responds to half the relative price change.
         BigDecimal sensitivityAdjustedDifference = PRICE_SENSITIVITY.multiply(priceDifference);
-        // Keep the original price as the denominator so rounding happens only at the whole-unit result.
+        // The quantity multiplier is (original price - adjusted change) / original price.
         BigDecimal quantityMultiplierNumerator = originalPrice.subtract(sensitivityAdjustedDifference);
+        // If the multiplier is zero or negative, quantity demanded is zero.
         if (quantityMultiplierNumerator.compareTo(BigDecimal.ZERO) <= 0) {
             return 0;
         }
 
+        // Apply the multiplier and round once, when converting to whole units.
         BigDecimal newQuantityDemanded = BigDecimal.valueOf(originalQuantityDemanded)
                 .multiply(quantityMultiplierNumerator)
                 .divide(originalPrice, 0, RoundingMode.HALF_UP);
 
+        // Keep the result between zero and the largest whole-unit count a long can store.
         return newQuantityDemanded.max(BigDecimal.ZERO)
                 .min(BigDecimal.valueOf(Long.MAX_VALUE))
                 .longValueExact();
