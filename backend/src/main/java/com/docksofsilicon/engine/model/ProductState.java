@@ -20,6 +20,7 @@ public class ProductState {
     private PaymentModel paymentModel;
     private ProductDemandType qualityType;
     private int valueScore;
+    private BigDecimal productValue;
     private BigDecimal unitCost;
     private BigDecimal unitPrice;
     private long quantityDemanded;
