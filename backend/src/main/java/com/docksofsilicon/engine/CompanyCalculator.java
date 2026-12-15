@@ -40,16 +40,22 @@ public class CompanyCalculator {
             return new ProductValueLossResult(null, originalQuantityDemanded);
         }
 
+        // Convert the percentage into the fraction lost, so 20% becomes 0.20.
         double lossRatio = lossPercentage / 100.0;
+        // Subtract the loss from the full value to get the fraction of value left.
         double retainedValueRatio = 1.0 - lossRatio;
+        // Scale the loss by sensitivity to find the fraction of quantity left.
         double retainedQuantityRatio = 1.0 - sensitivity * lossRatio;
 
+        // Apply the retained fraction to the original monetary value.
         BigDecimal newProductValue = lossPercentage == 0
                 ? originalProductValue
                 : originalProductValue.multiply(BigDecimal.valueOf(retainedValueRatio));
 
+        // Quantity stays at zero if the product is worthless or the quantity multiplier is non-positive.
         long newQuantityDemanded = 0;
         if (newProductValue.compareTo(BigDecimal.ZERO) != 0 && retainedQuantityRatio > 0) {
+            // Scale the original quantity, floor it at zero, and round to whole units.
             newQuantityDemanded = BigDecimal.valueOf(originalQuantityDemanded)
                     .multiply(BigDecimal.valueOf(retainedQuantityRatio))
                     .max(BigDecimal.ZERO)
