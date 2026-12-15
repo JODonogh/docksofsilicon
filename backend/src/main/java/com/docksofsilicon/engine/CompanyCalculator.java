@@ -42,9 +42,9 @@ public class CompanyCalculator {
 
         // Convert the percentage into the fraction lost, so 20% becomes 0.20.
         double lossRatio = lossPercentage / 100.0;
-        // Subtract the loss from the full value to get the fraction of value left.
+        
+        // Get the fraction of value left and Scale the loss by sensitivity to find the fraction of quantity left.
         double retainedValueRatio = 1.0 - lossRatio;
-        // Scale the loss by sensitivity to find the fraction of quantity left.
         double retainedQuantityRatio = 1.0 - sensitivity * lossRatio;
 
         // Apply the retained fraction to the original monetary value.
