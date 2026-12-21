@@ -1,27 +1,25 @@
+#root {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #10100e;
+}
 main {
   position: relative;
+  width: 100%;
   height: 100dvh;
-  background: #080a0c url(/dusk.webp) center / 100% 100% no-repeat;
-  color: white;
+  background: #f3eddf;
+  color: #141412;
   user-select: none;
   overflow: hidden;
 }
-
-svg {
+.scene {
   display: block;
   width: 100%;
   height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px #fff9);
   pointer-events: none;
 }
-
-path { vector-effect: non-scaling-stroke; }
-
+.ink { fill: #151411; }
 .thread-tip {
   position: absolute;
   translate: -50% -50%;
@@ -30,45 +28,35 @@ path { vector-effect: non-scaling-stroke; }
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: radial-gradient(circle, #133df5 46%, white 48% 52%, transparent 55%);
-  filter: drop-shadow(0 0 7px #ffffffaa);
+  background: radial-gradient(circle, #1425d9 39%, #fff 41% 44%, transparent 46%);
   touch-action: none;
   cursor: grab;
 }
-
 .thread-tip:active { cursor: grabbing; }
-
 p {
   position: absolute;
-  inset: auto 5% 8%;
+  inset: auto 5% 4%;
   margin: 0;
+  color: #f3eddf;
   text-align: center;
-  font: clamp(14px, 2vw, 23px) Georgia, serif;
+  font: clamp(14px, 1.5vw, 21px) system-ui, sans-serif;
   pointer-events: none;
 }
-
 .reset {
   position: absolute;
   top: 16px;
   right: 16px;
   min-height: 44px;
-  padding: 0 12px;
-  background: #15191dcc;
-  border: 1px solid #ffffff44;
-  border-radius: 4px;
-  color: white;
+  padding: 0 13px;
+  background: #f3eddf;
+  border: 1px solid #252522;
+  border-radius: 3px;
+  color: #151411;
   font: 14px system-ui, sans-serif;
   cursor: pointer;
 }
-
 .reset:disabled { visibility: hidden; }
 
 @media (orientation: portrait) {
-  #root {
-    min-height: 100dvh;
-    display: grid;
-    align-items: center;
-    background: #080a0c;
-  }
-  main { height: 56.25vw; min-height: 250px; }
+  main { height: min(100dvh, 85vw); min-height: 280px; }
 }
