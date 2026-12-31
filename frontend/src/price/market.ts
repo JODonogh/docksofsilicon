@@ -6,6 +6,7 @@ export const markets = ['Limited stock', 'Price sensitive'] as const
 export type Market = typeof markets[number]
 export const dailyCosts = 92_000
 export const openingCash = 6_000
+export const money = (x: number) => (x < 0 ? '−€' : '€') + Math.abs(x).toLocaleString('en-IE')
 
 export function quantityDemanded(price: Price, sensitivity: number) {
   const relativeChange = (price - 100) / 100

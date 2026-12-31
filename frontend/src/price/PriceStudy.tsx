@@ -1,10 +1,10 @@
 import {useState} from 'react'
 import {plan} from './agent.ts'
-import {closeDay, dailyCosts, markets, memory, prices, sell, type Market, type Price} from './market.ts'
+import {closeDay, dailyCosts, markets, memory, money, prices, sell, type Market, type Price} from './market.ts'
+import {modes, type Mode} from './forecast.ts'
+import ForecastStudio from './ForecastStudio.tsx'
 import Threads from './Threads.tsx'
 import './price.css'
-
-const money = (x: number) => (x < 0 ? '−€' : '€') + Math.abs(x).toLocaleString('en-IE')
 
 export default function PriceStudy() {
   const [market, setMarket] = useState<Market>(markets[0])
@@ -12,6 +12,7 @@ export default function PriceStudy() {
   const [signal, setSignal] = useState(false)
   const [prior, setPrior] = useState(50)
   const [trial, setTrial] = useState<Price | null>(null)
+  const [studio, setStudio] = useState<Mode | null>(null)
   const history = memory(market, signal)
   const agent = plan(history, prior)
   const sale = trial === null ? sell(market, 2, 120) : sell(market, 3, trial)
@@ -50,35 +51,46 @@ export default function PriceStudy() {
         </label>
       </section>
       <section aria-live="polite">
-        Next price <strong>€{agent.best.price}</strong>
+        {studio ? 'Agent alone' : 'Next price'} <strong>€{agent.best.price}</strong>
         {money(agent.best.expected)} expected closing cash
+        <p>Local rule model · 0 API calls</p>
       </section>
     </aside>
     <div>
-      <header>
-        <b>Study 01  /  Price discovery</b>
-        {observer && <select aria-label="Market" value={market} onChange={e=>setMarket(e.target.value as Market)}>
-          {markets.map(m=><option key={m}>{m}</option>)}
-        </select>}
+      <header className="study-tools">
+        <div className="row">
+          <b>Study 01  /  Price discovery</b>
+          {observer && <select aria-label="Market" value={market} onChange={e=>setMarket(e.target.value as Market)}>
+            {markets.map(m=><option key={m}>{m}</option>)}
+          </select>}
+        </div>
         <button aria-pressed={!observer} onClick={()=>{setTrial(null); setObserver(false)}}>Agent view</button>
         <button aria-pressed={observer} onClick={()=>setObserver(true)}>Observer</button>
-        <button onClick={()=>{setTrial(null); setMarket(markets[0]); setSignal(false); setPrior(50); setObserver(true)}}>Reset</button>
+        <button onClick={()=>{setStudio(null); setTrial(null); setMarket(markets[0]); setSignal(false); setPrior(50); setObserver(true)}}>Reset</button>
       </header>
-      <section aria-live="polite">
-        <h1>{!observer ? 'Why did sales fall by 300 units?' : trial !== null ?
-          'Day 03 · '+money(outcome(trial))+' closing cash.' : gap ? 'Stock ran out at 700 units.' : 'Demand fell by 300 units.'}</h1>
-        {observer ? `Customers requested ${sale.requested.toLocaleString('en-IE')} units. We shipped ${sale.sold.toLocaleString('en-IE')}. ${gap} went unfilled.` :
-          signal ? 'The stock signal leaves one explanation in this model.' : 'Both markets fit the sales data. The agent cannot tell them apart.'}
-      </section>
-      <Threads sale={observer ? sale : history[1]} onTry={tryPrice}/>
-      <footer>
-        <button aria-pressed={trial===null} onClick={()=>setTrial(null)}>Day 02</button>
-        <b>Try day 03</b>
-        {prices.map(p=><button key={p} aria-pressed={p===trial} onClick={()=>tryPrice(p)}>€{p}</button>)}
-        <button onClick={()=>tryPrice(agent.best.price)}>Try agent’s price</button>
-      </footer>
+      {studio ? <ForecastStudio initialMode={studio} agent={agent}
+        market={observer ? market : undefined} onClose={() => setStudio(null)}/> : <>
+        <section aria-live="polite">
+          <h1>{!observer ? 'Why did sales fall by 300 units?' : trial !== null ?
+            'Day 03 · '+money(outcome(trial))+' closing cash.' : gap ? 'Stock ran out at 700 units.' : 'Demand fell by 300 units.'}</h1>
+          {observer ? `Customers requested ${sale.requested.toLocaleString('en-IE')} units. We shipped ${sale.sold.toLocaleString('en-IE')}. ${gap} went unfilled.` :
+            signal ? 'The stock signal leaves one explanation in this model.' : 'Both markets fit the sales data. The agent cannot tell them apart.'}
+          <div className="modes">
+            <b>Give the agent a day 03 forecast</b>
+            {modes.map(mode =>
+              <button key={mode} onClick={() => setStudio(mode)}>{mode}</button>)}
+          </div>
+        </section>
+        <Threads sale={observer ? sale : history[1]} onTry={tryPrice}/>
+        <footer>
+          <button aria-pressed={trial===null} onClick={()=>setTrial(null)}>Day 02</button>
+          <b>Try day 03</b>
+          {prices.map(p=><button key={p} aria-pressed={p===trial} onClick={()=>tryPrice(p)}>€{p}</button>)}
+          <button onClick={()=>tryPrice(agent.best.price)}>Try agent’s price</button>
+        </footer>
+      </>}
       <section>
-        <b>How the agent decides</b>
+        <b>How the agent decides on its own</b>
         <p>It chooses the highest weighted average closing cash across matching markets. A tie favours the lower price.</p>
         <table>
           <thead><tr><th>Price</th>{agent.models.map(m=><th key={m.market}>{m.market} · {m.weight}%</th>)}<th>Expected</th></tr></thead>

@@ -20,7 +20,7 @@
   gap: .55em;
 }
 .study header, .study footer { min-height: 5vw; padding: .5em 3vw; border-bottom: 1px solid #8886 }
-.study header b { margin-right: auto }
+.study-tools > .row { flex: 1 }
 .study aside header { padding-inline: 2vw }
 .study a { font-size: 1.45em; font-weight: bold; color: inherit; text-decoration: none; letter-spacing: -.05em }
 .study section { padding: 2vw 3vw; border-bottom: 1px solid #8886 }
@@ -74,4 +74,69 @@
   .study header b { width: 100% }
   .study button, .study select { padding: .55em }
   .study table { font-size: .9rem }
+}
+.study .modes { display: flex; flex-wrap: wrap; gap: .45em; align-items: center; margin-top: 1.2em }
+.modes b { margin-right: auto }
+.studio h1 { margin-top: .5em }
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 3vw;
+  padding-top: 1.5em;
+  margin-top: 1.5em;
+  border-top: 1px solid #8886;
+}
+.study .workbench .modes { margin: 0 0 1.25em }
+.workbench textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: .5em;
+  padding: .8em;
+  font: 1em/1.5 monospace;
+  color: var(--ink);
+  background: #fff7;
+  border: 1px solid #888;
+  border-radius: 4px;
+  resize: vertical;
+}
+.workbench [role=alert] { border-left: .25em solid var(--accent); padding-left: .75em; font-weight: bold }
+.sales-plot { align-self: center }
+.study button.example {
+  text-align: left;
+  border: none;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 0;
+  padding: .3em 0;
+  font-size: .95em;
+}
+.plot-area { position: relative; margin: .85em 0 }
+.plot-area span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: .75em;
+  height: .75em;
+  background: var(--accent);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sales-plot svg { width: 100%; height: 10em; display: block }
+.sales-plot .drawing { cursor: crosshair; touch-action: none }
+.sales-plot .row { display: grid; grid-template-columns: repeat(3, 1fr); font-variant-numeric: tabular-nums }
+.sales-plot .row > .choice { font-weight: bold; text-decoration: underline var(--accent) 3px; text-underline-offset: .15em }
+.sales-plot .row > :nth-child(2) { text-align: center }
+.sales-plot .row > :last-child { text-align: right }
+.sales-plot input { width: 100%; min-width: 0; display: block; margin: .6em 0 }
+.comparison td { font-variant-numeric: tabular-nums }
+.comparison tr:last-child td { font-weight: bold }
+.comparison tr:last-child td:first-child { border-left: .25em solid var(--accent); padding-left: .5em }
+@media (max-width: 720px) {
+  .study-tools > .row { flex-basis: 100%; flex-wrap: nowrap; font-size: .9em }
+  .study-tools button { flex-grow: 1; font-size: .9em }
+  .study .study-tools select { max-width: 9.5em }
+  .workbench { grid-template-columns: minmax(0, 1fr); gap: 1.2em }
+  .modes b { width: 100% }
+  .study :is(th,td) { padding-inline: .2em }
+  .study table { font-size: clamp(.78rem, 3.65vw, .95rem) }
+  .sales-plot label { min-width: 0 }
 }

@@ -2,7 +2,7 @@ import { prices, type Price, type Sale, type Observation } from './market.ts'
 
 type Props = {
   sale: Observation | Sale
-  onTry: (price: Price) => void
+  onTry?: (price: Price) => void
 }
 
 const ink = '#0a0a0a'
@@ -57,9 +57,9 @@ export default function Threads({sale, onTry}: Props) {
           €{sale.price} × {sale.sold.toLocaleString('en-IE')} = €{(sale.price*sale.sold).toLocaleString('en-IE')}
         </text>
       </svg>
-      <input type="range" min={prices[0]} max={prices[2]} step="20" value={sale.price}
+      {onTry && <input type="range" min={prices[0]} max={prices[2]} step="20" value={sale.price}
         aria-label="Test a day 3 price" aria-valuetext={'€'+sale.price}
-        onChange={event => onTry(event.target.valueAsNumber as Price)}/>
+        onChange={event => onTry(event.target.valueAsNumber as Price)}/>}
     </div>
   )
 }
