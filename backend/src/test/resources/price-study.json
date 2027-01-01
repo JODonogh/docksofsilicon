@@ -1,0 +1,29 @@
+{
+  "dailyCosts": 92000,
+  "markets": [
+    {
+      "id": "limited-stock",
+      "history": [
+        {"day": 1, "price": 100, "requested": 1000, "sold": 1000, "soldOut": false, "receipts": 100000, "closingCash": 14000},
+        {"day": 2, "price": 120, "requested": 900, "sold": 700, "soldOut": true, "receipts": 84000, "closingCash": 6000}
+      ],
+      "trials": [
+        {"day": 3, "price": 100, "requested": 1000, "sold": 700, "soldOut": true, "receipts": 70000, "closingCash": -16000},
+        {"day": 3, "price": 120, "requested": 900, "sold": 700, "soldOut": true, "receipts": 84000, "closingCash": -2000},
+        {"day": 3, "price": 140, "requested": 800, "sold": 700, "soldOut": true, "receipts": 98000, "closingCash": 12000}
+      ]
+    },
+    {
+      "id": "price-sensitive",
+      "history": [
+        {"day": 1, "price": 100, "requested": 1000, "sold": 1000, "soldOut": false, "receipts": 100000, "closingCash": 14000},
+        {"day": 2, "price": 120, "requested": 700, "sold": 700, "soldOut": false, "receipts": 84000, "closingCash": 6000}
+      ],
+      "trials": [
+        {"day": 3, "price": 100, "requested": 1000, "sold": 1000, "soldOut": false, "receipts": 100000, "closingCash": 14000},
+        {"day": 3, "price": 120, "requested": 700, "sold": 700, "soldOut": false, "receipts": 84000, "closingCash": -2000},
+        {"day": 3, "price": 140, "requested": 400, "sold": 400, "soldOut": false, "receipts": 56000, "closingCash": -30000}
+      ]
+    }
+  ]
+}

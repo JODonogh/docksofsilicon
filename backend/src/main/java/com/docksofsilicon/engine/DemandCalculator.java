@@ -16,6 +16,15 @@ public class DemandCalculator {
     public static long applyPriceEffect(
             BigDecimal originalPrice, BigDecimal newPrice, long originalQuantityDemanded
     ) {
+        return applyPriceEffect(originalPrice, newPrice, originalQuantityDemanded, PRICE_SENSITIVITY);
+    }
+
+    public static long applyPriceEffect(
+            BigDecimal originalPrice, BigDecimal newPrice, long originalQuantityDemanded, BigDecimal sensitivity
+    ) {
+        if (sensitivity == null || sensitivity.signum() < 0) {
+            throw new IllegalArgumentException("Price sensitivity must be non-negative");
+        }
         if (originalPrice == null || newPrice == null) {
             return originalQuantityDemanded;
         }
@@ -26,7 +35,7 @@ public class DemandCalculator {
         // Find how much the price went up or down.
         BigDecimal priceDifference = newPrice.subtract(originalPrice);
         // At sensitivity 0.5, quantity responds to half the relative price change.
-        BigDecimal sensitivityAdjustedDifference = PRICE_SENSITIVITY.multiply(priceDifference);
+        BigDecimal sensitivityAdjustedDifference = sensitivity.multiply(priceDifference);
         // The quantity multiplier is (original price - adjusted change) / original price.
         BigDecimal quantityMultiplierNumerator = originalPrice.subtract(sensitivityAdjustedDifference);
         // If the multiplier is zero or negative, quantity demanded is zero.
