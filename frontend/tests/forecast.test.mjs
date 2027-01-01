@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {asText, readForecast, sketch} from '../src/price/forecast.ts'
 import {plan, planWithForecast} from '../src/price/agent.ts'
-import {closeDay, memory, sell} from '../src/price/market.ts'
+import {memory, trial} from '../src/price/market.ts'
+import {study} from './study.mjs'
 
 const start = {100: 0, 120: 0, 140: 0}
 const low = {price: 100, units: 1000}
@@ -17,7 +18,7 @@ for (const [source, forecast] of [
   test(`Given ${source}, when the forecast is applied, the agent picks €140`, () => {
     const cash = 6000
     assert.deepEqual(forecast, {100: 1000, 120: 900, 140: 800})
-    const branch = planWithForecast(cash, forecast)
+    const branch = planWithForecast(cash, study.dailyCosts, forecast)
     assert.deepEqual(branch.best, {price: 140, sold: 800, expected: 26000})
   })
 }
@@ -43,20 +44,21 @@ test('Given a tap outside the vertical scale, only the nearest price changes, wi
 test('Given equal receipts at two prices, the lower one wins', () => {
   const cash = 6000
   const forecast = {100: 960, 120: 800, 140: 500}
-  assert.equal(planWithForecast(cash, forecast).best.price, 100)
+  assert.equal(planWithForecast(cash, study.dailyCosts, forecast).best.price, 100)
 })
 
-for (const [market, closing] of [['Limited stock', 12000], ['Price sensitive', -30000]]) {
-  test(`Given a 700-unit forecast, the same price decision plays out in ${market}`, () => {
+for (const [id, closing] of [['limited-stock', 12000], ['price-sensitive', -30000]]) {
+  test(`Given a 700-unit forecast, the same price decision plays out in ${id}`, () => {
+    const market = study.markets.find(m => m.id === id)
     const history = memory(market, false)
-    const agent = plan(history, 50)
+    const agent = plan(study, history, 50)
     const forecast = readForecast('Code', 'sold = [700, 700, 700]')
-    const branch = planWithForecast(agent.cash, forecast)
-    const actual = sell(market, 3, branch.best.price)
+    const branch = planWithForecast(agent.cash, study.dailyCosts, forecast)
+    const actual = trial(market, branch.best.price)
     assert.equal(agent.best.price, 100)
     assert.equal(branch.best.price, 140)
     assert.equal(branch.best.expected, 12000)
-    assert.equal(closeDay(agent.cash, actual), closing)
+    assert.equal(actual.closingCash, closing)
     assert.deepEqual(history, memory(market, false))
   })
 }

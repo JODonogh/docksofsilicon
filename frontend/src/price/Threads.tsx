@@ -25,9 +25,9 @@ export default function Threads({sale, onTry}: Props) {
         aria-label={`1,000 baseline units. ${sale.sold} sold at €${sale.price}. ${known ? unmet*100+' unfilled.' : 'Only sales shown.'}`}>
         <path d={rim(0)+' V530H0Z'} fill={ink}/>
         {threads.slice(1).map(i => <path key={i} d={rim(i)} fill="none" stroke={paper} opacity={0.75/i}/>)}
-        <text x="44" y="46" fontSize="16">Each thread represents 100 units</text>
-        <text x="60" y="194" fontSize="40" fontWeight="bold">1,000</text>
-        <text x="60" y="219">Sold at €100</text>
+        <text x="44" y="46" className="legend">One line represents 100 units</text>
+        <text x="44" y="142" fontSize="44" fontWeight="bold">1,000</text>
+        <text x="44" y="176">Sold at €100</text>
         {threads.map(i => {
           const y = i < sold ? 48 + i*13 : i < sold+unmet ? 324 + (i-sold)*16
             : (unmet ? 451 : 339) + (i-sold-unmet)*15
@@ -40,8 +40,9 @@ export default function Threads({sale, onTry}: Props) {
           </g>
         })}
         <circle cx="142" cy="263" r="11" fill="#59a2ff" stroke={ink} strokeWidth="3"/>
-        <text x={x} y="115" textAnchor="middle" fontSize="30" fontWeight="bold">€{sale.price}</text>
-        <path d={`M${x} 130 V210`} stroke={ink}/>
+        <text x={x} y="86" textAnchor="middle" fontSize="34" fontWeight="bold">€{sale.price}</text>
+        {onTry && <text x={x} y="120" textAnchor="middle">← Drag →</text>}
+        <path d={`M${x} 136 V210`} stroke={ink}/>
         <circle cx={x} cy="235" r="19" fill="#ff741d" stroke={ink} strokeWidth="3"/>
         <text x="890" y="95" fontSize="52" fontWeight="bold">{sale.sold.toLocaleString('en-IE')}</text>
         <text x="890" y="123">Units sold</text>
@@ -51,14 +52,14 @@ export default function Threads({sale, onTry}: Props) {
         </g>}
         {missing > 0 && <g fill={paper} transform={`translate(890 ${unmet?462:370})`}>
           <text fontSize="44" fontWeight="bold">{100*missing}</text>
-          <text y="26">{known?'Drop in demand':'Fewer sales'}</text>
+          <text y="30">{known?'Demand drop':'Fewer sales'}</text>
         </g>}
-        <text x="44" y="483" fill={paper} fontSize="25" fontWeight="bold">
-          €{sale.price} × {sale.sold.toLocaleString('en-IE')} = €{(sale.price*sale.sold).toLocaleString('en-IE')}
+        <text className="receipts" x="44" y="483" fill={paper} fontSize="25" fontWeight="bold">
+          €{sale.price} × {sale.sold.toLocaleString('en-IE')} = €{('receipts' in sale ? sale.receipts : sale.price * sale.sold).toLocaleString('en-IE')}
         </text>
       </svg>
       {onTry && <input type="range" min={prices[0]} max={prices[2]} step="20" value={sale.price}
-        aria-label="Test a day 3 price" aria-valuetext={'€'+sale.price}
+        aria-label="Drag to test a day 3 price" aria-valuetext={'€'+sale.price}
         onChange={event => onTry(event.target.valueAsNumber as Price)}/>}
     </div>
   )

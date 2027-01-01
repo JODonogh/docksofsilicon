@@ -4,7 +4,7 @@ import './index.css'
 
 // Load only the active study's styles. The original thread uses global SVG rules.
 const study = new URLSearchParams(location.search).get('study')
-const entry = study === 'price' ? import('./price/PriceStudy.tsx') : import('./App.tsx')
+const entry = study === 'thread' ? import('./App.tsx') : import('./price/PriceStudy.tsx')
 
 entry.then(({ default: App }) => {
   createRoot(document.getElementById('root')!).render(

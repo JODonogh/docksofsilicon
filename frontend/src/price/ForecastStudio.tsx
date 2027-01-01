@@ -1,105 +1,157 @@
 import {useRef, useState, type PointerEvent} from 'react'
 import {planWithForecast, type Plan} from './agent.ts'
-import {asText, limit, modes, readForecast, sketch, type Forecast, type Mode, type Point} from './forecast.ts'
-import {closeDay, money, prices, sell, type Market, type Price} from './market.ts'
-import Threads from './Threads.tsx'
+import {asText, limit, readForecast, sketch, type Forecast, type Mode, type Point} from './forecast.ts'
+import {money, names, prices, trial, type Market, type Price, type Study} from './market.ts'
+import OutcomeFork from './OutcomeFork.tsx'
 
 type Props = {
-  initialMode: Mode
+  mode: Mode | null
+  study: Study
   agent: Plan
   market?: Market
-  onClose: () => void
+  onView: (observer: boolean) => void
+  forecast: Forecast
+  onForecast: (forecast: Forecast) => void
+  pinned: Forecast | null
+  onPin: (forecast: Forecast | null) => void
 }
 
-export default function ForecastStudio({initialMode, agent, market, onClose}: Props) {
-  const [mode, setMode] = useState(initialMode)
-  const [forecast, setForecast] = useState<Forecast>({100: 900, 120: 800, 140: 500})
-  // Keep the handwritten expression until another input edits its values.
+export default function ForecastStudio({mode, study, agent, market, onView, forecast, onForecast, pinned, onPin}: Props) {
   const [source, setSource] = useState<{mode: Mode, text: string} | null>(null)
+  const [prediction, setPrediction] = useState('')
+  const [note, setNote] = useState('')
+  if (!mode) return null
+
   const draft = source?.mode === mode ? source.text : asText(mode, forecast)
   const valid = mode === 'Sketch' || readForecast(mode, draft) !== null
-
-  const {best} = planWithForecast(agent.cash, forecast)
+  const {options, best} = planWithForecast(agent.cash, study.dailyCosts, forecast)
+  const before = pinned ? planWithForecast(agent.cash, study.dailyCosts, pinned).best : agent.best
+  const tie = options.filter(option => option.expected === best.expected).length > 1
 
   function edit(text: string) {
-    if (mode === 'Sketch') return
+    if (!mode || mode === 'Sketch') return
     setSource({mode, text})
     const parsed = readForecast(mode, text)
-    if (parsed) setForecast(parsed)
+    if (parsed) onForecast(parsed)
+  }
+
+  function adjust(next: Forecast) {
+    setSource(null)
+    onForecast(next)
+  }
+
+  function pin() {
+    onPin(forecast)
+    setPrediction('')
+    setNote('')
+    onView(false)
   }
 
   return <>
     <section className="studio">
-      <div className="row">
-        <b>Day 03 / Sales forecast</b>
-        <button onClick={onClose}>Back to study</button>
-      </div>
-      <h1>Will the agent change its price?</h1>
-      <p>Edit the agent’s sales estimates for one decision. Both runs use the same market.</p>
+      <h1>Will one more sale change the price?</h1>
+      <p>Forecast units sold at each price. The agent uses your estimates for one decision.</p>
       <div className="workbench">
         <div>
-          <div className="modes" role="group" aria-label="Forecast input">
-            {modes.map(m => <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{m}</button>)}
-          </div>
-          {mode === 'Sketch' ?
-            <p>Draw across the three prices. The stroke sets sales in steps of 10 units. Use the sliders for fine adjustments.</p>
-            : <>
-              <label htmlFor="forecast">Units sold at €100, €120 and €140</label>
-              <textarea id="forecast" rows={2} spellCheck={false} value={draft}
-                aria-invalid={!valid} aria-describedby="hint"
-                onChange={event => edit(event.target.value)}/>
-              <p id="hint">{mode === 'Write' ?
-                'Enter three numbers separated by commas or use a sentence like the example.' :
-                <>Use <code>sold = [900, 800, 500]</code>, a constant or a linear rule.</>}</p>
-              <button className="example" onClick={() => edit(mode === 'Write' ?
-                'I expect 700 units at each price.' : 'sold = 1500 - 5 * price')}>
-                {mode === 'Write' ? 'Try “I expect 700 units at each price.”' : 'Try sold = 1500 − 5 × price'}
-              </button>
-              {!valid && <p role="alert">Use the format above with whole results from 0 to 1,000. Other modes keep the last valid estimates.</p>}
+          {mode === 'Sketch' ? <>
+            <b>Draw across all three prices.</b>
+            <p>The stroke rounds to tens. Use the sliders or arrow keys for one unit at a time.</p>
+          </> : <>
+            <label htmlFor="forecast">Units sold at €100, €120 and €140</label>
+            <textarea id="forecast" rows={2} spellCheck={false} value={draft}
+              aria-invalid={!valid} aria-describedby="hint"
+              onChange={event => edit(event.target.value)}/>
+            <p id="hint">{mode === 'Write' ?
+              'Enter three numbers separated by commas or use a sentence like the example.' :
+              <>Use <code>sold = [700, 700, 600]</code>, a constant or a linear rule.</>}</p>
+            <button className="example" onClick={() => edit(mode === 'Write' ?
+              'I expect 700 units at each price.' : 'sold = 1500 - 5 * price')}>
+              {mode === 'Write' ? 'Try “I expect 700 units at each price.”' : 'Try sold = 1500 − 5 × price'}
+            </button>
+            {!valid && <p role="alert">Use the format above with whole results from 0 to 1,000. The last valid forecast is retained.</p>}
+          </>}
+          {valid && <div className="actions">
+            <button onClick={pin}>{pinned ? 'Replace pin' : 'Pin forecast'}</button>
+            {pinned && <>
+              <button onClick={() => adjust(pinned)}>Restore pin</button>
+              <button onClick={() => onPin(null)}>Unpin</button>
             </>}
+            <button onClick={() => adjust({100: 700, 120: 700, 140: 600})}>Load tie</button>
+            <button disabled={forecast[140] === limit}
+              onClick={() => adjust({...forecast, 140: forecast[140] + 1})}>+1 unit at €140</button>
+          </div>}
         </div>
-        {valid && <SalesPlot forecast={forecast} chosen={best.price} editable={mode === 'Sketch'} onChange={next => {
-          setSource(null)
-          setForecast(next)
-        }}/>}
+        {valid && <SalesPlot forecast={forecast} pinned={pinned} chosen={best.price} editable={mode === 'Sketch'} onChange={adjust}/>}
       </div>
     </section>
-    {valid && <Comparison agent={agent} market={market} best={best}/>}
+    {valid && <>
+      <section className="decision-bar" aria-live="polite">
+        <div>
+          <b>With your forecast → €{best.price}</b>
+          <p>{tie ? 'Receipts tie. The lower price wins. ' : ''}
+            €{best.price} × {best.sold} = {money(best.price * best.sold)} expected receipts.</p>
+        </div>
+        {!market && <div className="actions">
+          {pinned && <label>Which market will gain?
+            <select value={prediction} onChange={e => setPrediction(e.target.value)}>
+              <option value="">Skip prediction</option>
+              {study.markets.map(m => <option key={m.id}>{names[m.id]}</option>)}
+              <option>Neither</option>
+            </select>
+          </label>}
+          <button className="primary" onClick={() => onView(true)}>Reveal outcomes →</button>
+        </div>}
+      </section>
+      {market && <OutcomeFork markets={study.markets} pinned={!!pinned} before={before.price} after={best.price}/>}
+      <section className="comparison">
+        <h2>Day 03 closing cash{market && ' · '+names[market.id]}</h2>
+        <table>
+          <thead><tr><th>Plan</th><th>Price</th><th>Expected</th>{market && <th>Actual</th>}</tr></thead>
+          <tbody>{[
+            {label: 'Agent alone', decision: agent.best},
+            ...(pinned ? [{label: 'Pinned', decision: before}] : []),
+            {label: 'Your forecast', decision: best},
+          ].map(({label, decision}) => <tr key={label}>
+            <td>{label}</td><td>€{decision.price}</td><td>{money(decision.expected)}</td>
+            {market && <td>{money(trial(market, decision.price).closingCash)}</td>}
+          </tr>)}</tbody>
+        </table>
+        {market && <p>At €{best.price}, customers requested {trial(market, best.price).requested} units and {trial(market, best.price).sold} sold.</p>}
+        {market && pinned && <div className="reflection">
+          {prediction && <p>You predicted a gain in {prediction === 'Neither' ? 'neither market' : prediction}.</p>}
+          <label htmlFor="note">What surprised you?</label>
+          <div className="actions">
+            <input id="note" value={note} onChange={e => setNote(e.target.value)} placeholder="Keep a sentence about this edit"/>
+            <a download="price-discovery.txt" href={'data:text/plain;charset=utf-8,' + encodeURIComponent([
+              'Study 01 / Price discovery · Day 03',
+              'Prices in order — €100, €120, €140',
+              'Before — '+asText('Write', pinned)+' → €'+before.price,
+              'After — '+asText('Write', forecast)+' → €'+best.price,
+              'Predicted gain — '+(prediction || 'Skipped'),
+              ...study.markets.map(m => names[m.id]+' — '+money(trial(m, before.price).closingCash)+' → '+money(trial(m, best.price).closingCash)),
+              note,
+            ].join('\n'))}>Save note ↓</a>
+          </div>
+        </div>}
+      </section>
+    </>}
   </>
 }
 
-type ComparisonProps = Pick<Props, 'agent' | 'market'> & {best: ReturnType<typeof planWithForecast>['best']}
-
-function Comparison({agent, market, best}: ComparisonProps) {
-  const sale = market && sell(market, 3, best.price)
-  const original = market && sell(market, 3, agent.best.price)
-  const delta = sale && original ? sale.receipts - original.receipts : 0
-  return <>
-    <section className="comparison" aria-live="polite">
-      <div className="row">
-        <b>Day 03 closing cash</b>
-        {market && <b>{delta === 0 ? 'No change in cash' :
-          money(Math.abs(delta)) + (delta > 0 ? ' more' : ' less') + ' with your forecast'}</b>}
-      </div>
-      <table>
-        <thead><tr><th>Plan</th><th>Price</th><th>Expected</th>{market && <th>Actual</th>}</tr></thead>
-        <tbody>
-          <tr><td>Agent alone</td><td>€{agent.best.price}</td><td>{money(agent.best.expected)}</td>
-            {original && <td>{money(closeDay(agent.cash, original))}</td>}</tr>
-          <tr><td>With your forecast</td><td>€{best.price}</td><td>{money(best.expected)}</td>
-            {sale && <td>{money(closeDay(agent.cash, sale))}</td>}</tr>
-        </tbody>
-      </table>
-      The agent expects to sell {best.sold} units at €{best.price}. Both runs start with {money(agent.cash)}.
-      {sale && <> Customers requested {sale.requested} units and {sale.sold} sold.</>}
-    </section>
-    {sale && <Threads sale={sale}/>}
-  </>
+type PlotProps = {
+  forecast: Forecast
+  pinned: Forecast | null
+  chosen: Price
+  editable: boolean
+  onChange: (forecast: Forecast) => void
 }
 
-type PlotProps = {forecast: Forecast, chosen: Price, editable: boolean, onChange: (forecast: Forecast) => void}
+function shape(forecast: Forecast) {
+  const [a, b, c] = prices.map(price => 100 - forecast[price] * 100 / limit)
+  return `M0 ${a} C22 ${a} 32 ${b} 50 ${b} S82 ${c} 100 ${c}`
+}
 
-function SalesPlot({forecast, chosen, editable, onChange}: PlotProps) {
+function SalesPlot({forecast, pinned, chosen, editable, onChange}: PlotProps) {
   const stroke = useRef<Point[]>([])
   const [ink, setInk] = useState('')
   function draw(event: PointerEvent<SVGSVGElement>) {
@@ -118,8 +170,7 @@ function SalesPlot({forecast, chosen, editable, onChange}: PlotProps) {
     onChange(sketch(forecast, stroke.current))
   }
 
-  const [a, b, c] = prices.map(price => (limit - forecast[price]) / 10)
-  const path = `M0 ${a} C22 ${a} 32 ${b} 50 ${b} S82 ${c} 100 ${c}`
+  const path = shape(forecast)
   return <div className="sales-plot">
     <div className="row">{prices.map(p => <b key={p}>{forecast[p]} units</b>)}</div>
     <div className="plot-area">
@@ -130,9 +181,11 @@ function SalesPlot({forecast, chosen, editable, onChange}: PlotProps) {
           stroke="#8887" fill="none" vectorEffect="non-scaling-stroke"/>
         <path d={path+' V100H0Z'} fill="var(--ink)"/>
         <path d={path} fill="none" stroke="var(--accent)" strokeWidth={3} vectorEffect="non-scaling-stroke"/>
-        {ink && <polyline points={ink} stroke="#59a2ff" strokeWidth={2} fill="none" vectorEffect="non-scaling-stroke"/>}
+        {pinned && <path d={shape(pinned)} stroke="var(--blue)" strokeDasharray="5 6" strokeWidth={2}
+          fill="none" vectorEffect="non-scaling-stroke"/>}
+        {ink && <polyline points={ink} stroke="var(--blue)" strokeWidth={2} fill="none" vectorEffect="non-scaling-stroke"/>}
       </svg>
-      {[a, b, c].map((top, index) => <span key={index} style={{left: index*50+'%', top: top+'%'}}/>)}
+      {prices.map((price, i) => <span key={price} style={{left: i*50+'%', top: 100 - forecast[price]*100/limit+'%'}}/>)}
     </div>
     <div className="row">{prices.map(price => <label key={price} className={price === chosen ? 'choice' : undefined}>
       €{price}{price === chosen && ' ✓'}

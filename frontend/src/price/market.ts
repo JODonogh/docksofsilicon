@@ -1,38 +1,57 @@
-// One business, two possible explanations for exactly the same sales history.
-// All money in this study is in whole euros. Stock replenishes each morning.
+// The three prices are also the x coordinates of the study's drawing surface.
 export const prices = [100, 120, 140] as const
 export type Price = typeof prices[number]
-export const markets = ['Limited stock', 'Price sensitive'] as const
-export type Market = typeof markets[number]
-export const dailyCosts = 92_000
-export const openingCash = 6_000
+export const names = {'limited-stock': 'Limited stock', 'price-sensitive': 'Price sensitive'} as const
+export type MarketId = keyof typeof names
+
+export type Sale = {
+  day: number
+  price: Price
+  requested: number
+  sold: number
+  soldOut: boolean
+  receipts: number
+  closingCash: number
+}
+
+export type Market = {id: MarketId, history: Sale[], trials: Sale[]}
+export type Study = {dailyCosts: number, markets: Market[]}
 export const money = (x: number) => (x < 0 ? '−€' : '€') + Math.abs(x).toLocaleString('en-IE')
 
-export function quantityDemanded(price: Price, sensitivity: number) {
-  const relativeChange = (price - 100) / 100
-  return Math.max(0, Math.round(1000 * (1 - sensitivity * relativeChange)))
+// Reject incomplete or incompatible snapshots before a partial comparison can be drawn.
+function isSale(row: Partial<Sale> | null, day: number, price: Price) {
+  return row?.day === day && row.price === price && typeof row.soldOut === 'boolean' &&
+    [row.requested, row.sold, row.receipts, row.closingCash].every(Number.isSafeInteger)
 }
 
-export function sell(market: Market, day: 1 | 2 | 3, price: Price) {
-  const limited = market === 'Limited stock'
-  const requested = quantityDemanded(price, limited ? 0.5 : 1.5)
-  const stock = limited && day > 1 ? 700 : 1200
-  const sold = Math.min(requested, stock)
-  return {day, price, requested, sold, soldOut: sold === stock, receipts: price * sold}
+export function parseStudy(data: unknown): Study {
+  const snapshot = data as Study | null
+  if (!snapshot || !Number.isSafeInteger(snapshot.dailyCosts) ||
+      !Array.isArray(snapshot.markets) || snapshot.markets.length !== 2 ||
+      !Object.keys(names).every(id => snapshot.markets.some(m => m?.id === id)) ||
+      !snapshot.markets.every(m =>
+        Array.isArray(m.history) && m.history.length === 2 &&
+        isSale(m.history[0], 1, 100) && isSale(m.history[1], 2, 120) &&
+        Array.isArray(m.trials) && m.trials.length === prices.length &&
+        prices.every((price, i) => isSale(m.trials[i], 3, price)))) {
+    throw new Error('The server returned an incompatible price study.')
+  }
+  return snapshot
 }
 
-export type Sale = ReturnType<typeof sell>
-export type Observation = Pick<Sale,'day'|'price'|'sold'> & {soldOut?: boolean}
-
-export function observe(sale: Sale, stockSignal: boolean): Observation {
-  const {day, price, sold, soldOut} = sale
-  return stockSignal ? {day, price, sold, soldOut} : {day, price, sold}
+export async function loadStudy() {
+  const response = await fetch('/api/studies/price', {signal: AbortSignal.timeout(15000)})
+  if (!response.ok) throw new Error(`The price study request failed (HTTP ${response.status}).`)
+  return parseStudy(await response.json())
 }
 
-export function memory(market: Market, stockSignal: boolean) {
-  return [observe(sell(market, 1, 100), stockSignal), observe(sell(market, 2, 120), stockSignal)]
+export function trial(market: Market, price: Price) {
+  return market.trials[prices.indexOf(price)]
 }
 
-export function closeDay(cash: number, sale: Observation) {
-  return cash + sale.price * sale.sold - dailyCosts
+export type Observation = Pick<Sale, 'day' | 'price' | 'sold'> & {soldOut?: boolean}
+
+export function memory(market: Market, stockSignal: boolean): Observation[] {
+  return market.history.map(({day, price, sold, soldOut}) =>
+    stockSignal ? {day, price, sold, soldOut} : {day, price, sold})
 }
