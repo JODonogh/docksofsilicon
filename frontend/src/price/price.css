@@ -1,0 +1,122 @@
+.study, .loading {
+  --ink: #0a0a0a;
+  --paper: #f7f5ee;
+  --accent: #ff741d;
+  --blue: #59a2ff;
+  --rule: 1px solid #87878166;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font: clamp(16px, 1.18vw, 22px)/1.4 Inter, 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -.02em;
+  accent-color: var(--accent);
+}
+.loading { box-sizing: border-box; padding: 10vw }
+.study { display: grid; grid-template-columns: max(265px, 21.6%) minmax(0, 1fr) }
+.study .canvas { min-width: 0 }
+.study aside { background: var(--ink); color: var(--paper); border-right: 1px solid #444 }
+.study :is(header, footer, .row) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .55em;
+}
+.study header, .study footer {
+  padding: .6em 3.2vw;
+  border-bottom: var(--rule);
+}
+.study header { min-height: 3.9vw }
+.study aside header { padding-inline: 2vw }
+.study a { color: inherit; font-weight: bold; text-decoration: none }
+.study aside a { display: flex; align-items: center; gap: .52em; font-size: 1.36em; letter-spacing: -.05em }
+.study aside header svg { width: 1.5em; height: 1.5em }
+.study aside .inspect { font-size: 1em; justify-content: space-between; letter-spacing: -.02em; margin-top: 1.6em }
+.study a:hover { text-decoration: underline; text-underline-offset: .3em }
+.study-tools > .row { flex: 1; margin-right: .55em }
+.study-tools b { font-size: 1.08em }
+.study-tools b span { color: #898985; font-weight: normal; margin: 0 .45em }
+.study section { padding: 2vw 3.2vw; border-bottom: var(--rule) }
+.study aside section { padding: 1.65vw 2vw }
+.study p { margin: .65em 0; color: #545450 }
+.study aside p, .study aside small { color: #b6b6b0 }
+.study small {
+  font: .78em/1.35 'SFMono-Regular', Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.study aside strong { color: var(--accent); display: block; font-size: 3.6em; line-height: 1.15; letter-spacing: -.06em }
+.study .dot { display: inline-block; background: var(--accent); width: .58em; height: .58em; border-radius: 50%; margin-right: .6em; vertical-align: .08em }
+.study aside tr:first-child .dot { background: var(--blue) }
+.study h1, .study h2 { margin: 0; line-height: 1.08; letter-spacing: -.052em }
+.study h1 { font-size: clamp(2rem, 3.25vw, 5rem) }
+.study .introduction p { font-size: 1.18em; margin-bottom: 0 }
+.study .introduction { border: 0 }
+.study button, .study select, .loading button {
+  font: inherit;
+  font-size: .94em;
+  letter-spacing: -.015em;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  padding: .53em .84em;
+  border-radius: 5px;
+  border: 1px solid #aba9a2;
+}
+.study button[aria-pressed=true], .loading button { background: var(--ink); color: var(--paper); border-color: var(--ink) }
+.study .primary { background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: bold }
+.study button:disabled { opacity: .5; cursor: default }
+.study button:hover:enabled { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.study :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+.study :is(label,input) { cursor: pointer }
+.study aside input[type=range] { width: 100%; margin: 1em 0 0 }
+.study input[type=checkbox] { width: 1.2em; height: 1.2em; vertical-align: middle; margin: 0 .35em 0 0 }
+.study table { border-collapse: collapse; width: 100%; text-align: right; margin: .8em 0; font-variant-numeric: tabular-nums }
+.study :is(th,td) { padding: .5em 0; border-top: var(--rule) }
+.study th { font-weight: normal; opacity: .8 }
+.study :is(th,td):first-child { text-align: left }
+.study footer { justify-content: flex-start }
+.threads { position: relative; border-top: var(--rule) }
+.threads svg { display: block; width: 100%; font-size: 19px }
+.threads path { stroke-width: 1.65 }
+.threads input {
+  position: absolute;
+  top: 44.34%;
+  left: calc(38.182% - 22px);
+  width: calc(18.182% + 44px);
+  transform: translateY(-50%);
+  margin: 0;
+  height: 44px;
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.threads input::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; background: transparent }
+.threads input::-moz-range-thumb { width: 44px; height: 44px; border: 0; background: transparent }
+
+@media (max-width: 1100px) {
+  .study-tools b { font-size: .95em }
+  .study-tools b span { margin: 0 .1em }
+  .study button, .study select { padding: .5em .6em }
+}
+@media (max-width: 950px) {
+  .study { display: flex; flex-direction: column }
+  .study aside { display: contents }
+  .study aside :is(header, section) { color: var(--paper); background: var(--ink); padding: 1em 5vw }
+  .study aside section { order: 2 }
+  .study header, .study footer, .study section { padding: 1em 5vw }
+  .study aside a.inspect { display: none }
+}
+@media (max-width: 720px) {
+  .study .study-tools > .row { flex-basis: 100%; margin: 0; flex-wrap: nowrap; font-size: .95em }
+  .study-tools button { flex-grow: 1 }
+  .study .study-tools select { max-width: 9.5em }
+  .study button, .study select { font-size: .9em; min-height: 40px }
+  .study .introduction p { font-size: 1em }
+  .study :is(th,td) { padding-inline: .2em }
+  .study table { font-size: clamp(.78rem, 3.65vw, .95rem) }
+  .threads svg { font-size: 28px }
+  .threads .receipts { font-size: 34px }
+  .threads .legend { font-size: 25px }
+}

@@ -1,78 +1,41 @@
-# React + TypeScript + Vite
+# Docks of Silicon · Study 01
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Run the study
 
-Currently, two official plugins are available:
+Use Node 24 and JDK 25. Check that `JAVA_HOME` points to the JDK if you have several installed. From the repository root, run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+cd frontend
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open the Local URL printed by Vite, normally [http://localhost:5173/](http://localhost:5173/). Stop any old dev server before restarting. The first run downloads Gradle and the Java dependencies. The study profile needs no database, Docker or model key.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The launcher reuses a working study API on port 8080 or starts the backend wrapper with the `study` profile, then starts Vite. Ctrl+C stops the processes it started. If you run Spring in an IDE, use `npm run dev:ui` for Vite alone. Set `STUDY_API_URL` to the backend origin before starting Vite to use a different host or port. In a deployed build, route `/api` to Spring on the same origin.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The price study also accepts `/?study=price`. The original thread illustration is at `/?study=thread`.
 
+## Try the stock signal
+
+Both markets sold 700 units at €120 on day 02. Switch markets in Observer to see how many orders went unfilled. Switch to Agent view, enable **Give stock signal** and watch the independent choice change. Back in Observer, drag the orange price or use the arrow keys to inspect each day 03 trial.
+
+## Where the boundary sits
+
+- Spring serves `GET /api/studies/price` for the opening screen and `POST /api/studies/price` for a fresh decision from the current inputs. The endpoint is stateless. The two markets start each trial with €6,000 and incur €92,000 in costs.
+- Java calculates demand, sales, cash and the best price. The independent agent weighs markets consistent with its observations and picks the highest expected closing cash. The lower price wins ties.
+- Agent responses omit the selected market, actual demand and per-market outcomes. The view switch is a teaching tool. Anyone with access to this local study can switch back to Observer.
+- React handles input, navigation and SVG drawing. Dragging the price selects one of the returned trials. If Spring is unavailable, the screen offers a retry.
+
+## Tests
+
+From `backend`, run `sh gradlew test` (Windows `gradlew.bat test`). The HTTP tests run against a real Spring server on a random port.
+
+From `frontend`, run `npm test`, `npm run lint` and `npm run build`. With the dev stack running, use a second terminal in `frontend` for the browser check.
+
+```sh
+npx playwright install chromium
+npm run test:browser
 ```
+
+Set `STUDY_URL` if Vite chose another port. `CHROMIUM_EXECUTABLE_PATH` can point to an existing Chromium installation.
