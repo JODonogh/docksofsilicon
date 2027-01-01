@@ -15,14 +15,14 @@
 .study { display: grid; grid-template-columns: max(265px, 21.6%) minmax(0, 1fr) }
 .study .canvas { min-width: 0 }
 .study aside { background: var(--ink); color: var(--paper); border-right: 1px solid #444 }
-.study :is(header, footer, .row) {
+.study :is(header, footer, .row, .modes, .actions, .decision-bar) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: .55em;
 }
-.study header, .study footer {
+.study header, .study footer, .study nav {
   padding: .6em 3.2vw;
   border-bottom: var(--rule);
 }
@@ -40,7 +40,7 @@
 .study aside section { padding: 1.65vw 2vw }
 .study p { margin: .65em 0; color: #545450 }
 .study aside p, .study aside small { color: #b6b6b0 }
-.study small {
+.study small, .study .modes span {
   font: .78em/1.35 'SFMono-Regular', Consolas, monospace;
   text-transform: uppercase;
   letter-spacing: .07em;
@@ -48,11 +48,14 @@
 .study aside strong { color: var(--accent); display: block; font-size: 3.6em; line-height: 1.15; letter-spacing: -.06em }
 .study .dot { display: inline-block; background: var(--accent); width: .58em; height: .58em; border-radius: 50%; margin-right: .6em; vertical-align: .08em }
 .study aside tr:first-child .dot { background: var(--blue) }
+.study .estimates td { font-weight: bold; font-size: 1.15em }
+.study .estimates td.changed { color: var(--accent) }
+.study .estimates td:nth-last-child(2):not(:first-child) { color: var(--blue) }
 .study h1, .study h2 { margin: 0; line-height: 1.08; letter-spacing: -.052em }
 .study h1 { font-size: clamp(2rem, 3.25vw, 5rem) }
-.study .introduction p { font-size: 1.18em; margin-bottom: 0 }
+.study .introduction p, .study .studio > p { font-size: 1.18em; margin-bottom: 0 }
 .study .introduction { border: 0 }
-.study button, .study select, .loading button {
+.study button, .study select, .loading button, .reflection input {
   font: inherit;
   font-size: .94em;
   letter-spacing: -.015em;
@@ -75,7 +78,12 @@
 .study :is(th,td) { padding: .5em 0; border-top: var(--rule) }
 .study th { font-weight: normal; opacity: .8 }
 .study :is(th,td):first-child { text-align: left }
-.study footer { justify-content: flex-start }
+.study .modes, .study footer, .study .actions { justify-content: flex-start }
+.study .modes span, .study footer .primary { margin-left: auto }
+.study .modes span { margin-right: .6em }
+.study .modes button { border-color: transparent; font-weight: bold }
+.study .modes button[aria-pressed=true] { background: var(--accent); color: var(--ink) }
+.study .modes button[aria-pressed=true]:first-child { background: var(--ink); color: var(--paper) }
 .threads { position: relative; border-top: var(--rule) }
 .threads svg { display: block; width: 100%; font-size: 19px }
 .threads path { stroke-width: 1.65 }
@@ -94,6 +102,79 @@
 }
 .threads input::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; background: transparent }
 .threads input::-moz-range-thumb { width: 44px; height: 44px; border: 0; background: transparent }
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 3vw;
+  padding-top: 1.3em;
+  margin-top: 1.3em;
+  border-top: var(--rule);
+}
+.workbench textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: .5em;
+  padding: .7em;
+  font: 1em/1.5 monospace;
+  color: var(--ink);
+  background: #fff7;
+  border: 1px solid #888;
+  border-radius: 4px;
+  resize: vertical;
+}
+.workbench .actions { margin-top: 1em }
+.workbench .actions button { padding: .46em .65em }
+.workbench .actions button:first-child { font-weight: bold; border-color: var(--ink) }
+.workbench [role=alert] { border-left: .25em solid var(--accent); padding-left: .75em; font-weight: bold }
+.sales-plot { align-self: center }
+.study button.example {
+  text-align: left;
+  border: none;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 0;
+  padding: .25em 0;
+}
+.plot-area { position: relative; margin: .85em 0 }
+.plot-area span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: .75em;
+  height: .75em;
+  background: var(--accent);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sales-plot svg { width: 100%; height: 8em; display: block }
+.sales-plot .drawing { cursor: crosshair; touch-action: none }
+.sales-plot .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-variant-numeric: tabular-nums }
+.sales-plot .row > .choice { font-weight: bold; text-decoration: underline var(--accent) 3px; text-underline-offset: .15em }
+.sales-plot .row > :nth-child(2) { text-align: center }
+.sales-plot .row > :last-child { text-align: right }
+.sales-plot input { width: 100%; margin: .6em 0 0; display: block }
+.study .decision-bar { padding-block: 1.1em }
+.decision-bar b { font-size: 1.28em; letter-spacing: -.035em }
+.decision-bar p { margin: .25em 0 0 }
+.decision-bar select { margin-left: .5em }
+.comparison tr:last-child td { font-weight: bold }
+.comparison tr:last-child td:first-child { border-left: .25em solid var(--accent); padding-left: .5em }
+.reflection { border-top: var(--rule); padding-top: .9em; margin-top: 1em }
+.reflection input { flex: 1; min-width: 10em; margin: .55em 0; cursor: text }
+.fork { position: relative; margin: 0; font-size: 1.65vw; line-height: 1.18; letter-spacing: -.035em }
+.fork svg { display: block; width: 100%; height: auto }
+.fork > div { position: absolute }
+.fork b { display: block; font-size: 2.26em; letter-spacing: -.06em }
+.fork .from { left: 4.1%; top: 6% }
+.fork .to { left: 33%; top: 6% }
+.fork .previous { left: 4.1%; bottom: 6%; color: var(--paper); line-height: 1.5 }
+.fork .previous small { color: #bbb }
+.fork .previous strong { margin-left: .5em }
+.fork .outcome { left: 69% }
+.fork .limited-stock { top: 4% }
+.fork .price-sensitive { bottom: 7%; color: var(--paper) }
+.fork .outcome > span { font-size: .92em }
+.fork .delta { white-space: nowrap }
+.fork .delta::before { content: '· ' }
 
 @media (max-width: 1100px) {
   .study-tools b { font-size: .95em }
@@ -105,18 +186,36 @@
   .study aside { display: contents }
   .study aside :is(header, section) { color: var(--paper); background: var(--ink); padding: 1em 5vw }
   .study aside section { order: 2 }
-  .study header, .study footer, .study section { padding: 1em 5vw }
+  .study header, .study footer, .study section, .study nav { padding: 1em 5vw }
   .study aside a.inspect { display: none }
+  .fork { font-size: 2.1vw }
 }
 @media (max-width: 720px) {
   .study .study-tools > .row { flex-basis: 100%; margin: 0; flex-wrap: nowrap; font-size: .95em }
   .study-tools button { flex-grow: 1 }
   .study .study-tools select { max-width: 9.5em }
   .study button, .study select { font-size: .9em; min-height: 40px }
-  .study .introduction p { font-size: 1em }
+  .study .modes { justify-content: space-between; gap: .15em; padding-block: .5em }
+  .study .modes span { display: none }
+  .study .modes button { padding: .45em }
+  .study .introduction p, .study .studio > p { font-size: 1em }
+  .study .workbench { grid-template-columns: minmax(0, 1fr); gap: 1.2em }
   .study :is(th,td) { padding-inline: .2em }
   .study table { font-size: clamp(.78rem, 3.65vw, .95rem) }
+  .study footer .primary { margin-left: 0 }
+  .sales-plot .row { font-size: .92em }
+  .sales-plot input { height: 2em }
+  .decision-bar label { display: flex; flex-wrap: wrap; align-items: center; gap: .5em }
+  .decision-bar select { margin: 0 }
   .threads svg { font-size: 28px }
   .threads .receipts { font-size: 34px }
   .threads .legend { font-size: 25px }
+  .fork { font-size: 3.05vw }
+  .fork b { font-size: 1.72em }
+  .fork .outcome span { display: block; font-size: 1em }
+  .fork .delta::before { content: none }
+  .fork .price-sensitive { bottom: 3% }
+  .fork .limited-stock { top: 2% }
+  .fork .to { left: 31% }
+  .fork .previous { line-height: 1.22; bottom: 3% }
 }

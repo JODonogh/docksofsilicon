@@ -1,6 +1,7 @@
 import {Suspense, use, useState} from 'react'
 import {loadStudy, money, names, type Controls, type Study} from './api.ts'
 import {useStudy} from './useStudy.ts'
+import ForecastStudio, {type Mode} from './ForecastStudio.tsx'
 import Threads from './Threads.tsx'
 import './price.css'
 
@@ -27,8 +28,10 @@ function StudyEntry() {
 }
 
 function Workspace({initial, onReset}: {initial: Study, onReset: () => void}) {
-  const {study, controls, pending, observer, error, update} = useStudy(initial)
-  const {history, agent, prices} = study
+  const session = useStudy(initial)
+  const {study, controls, pending, observer, error, update} = session
+  const {history, agent, prices, forecast, pinned} = study
+  const [mode, setMode] = useState<Mode | null>(null)
   const [tested, setTested] = useState<number | null>(null)
   const sale = observer && (observer.trials.find(row => row.price === tested) ?? observer.last)
 
@@ -46,8 +49,19 @@ function Workspace({initial, onReset}: {initial: Study, onReset: () => void}) {
       </header>
       <section>
         <div className="row"><b><i className="dot"/>Agent 01</b><small>Paused · Day 02</small></div>
-        <p>Last price tested</p>
-        <strong>€{history[1].price}</strong>
+        {mode ? <>
+          <p>Sales forecast · Day 03</p>
+          <table className="estimates">
+            <thead><tr><th>Price</th>{pinned && <th>Before</th>}<th>Now</th></tr></thead>
+            <tbody>{prices.map((price, i) => <tr key={price}>
+              <td>€{price}</td>{pinned && <td>{pinned.units[i]}</td>}
+              <td className={pinned && pinned.units[i] !== forecast.units[i] ? 'changed' : ''}>{forecast.units[i]}</td>
+            </tr>)}</tbody>
+          </table>
+        </> : <>
+          <p>Last price tested</p>
+          <strong>€{history[1].price}</strong>
+        </>}
       </section>
       <section>
         <b>Market memory</b>
@@ -93,21 +107,31 @@ function Workspace({initial, onReset}: {initial: Study, onReset: () => void}) {
         <button onClick={onReset}>↺ Reset</button>
       </header>
       {error && <section role="alert">{error} <button onClick={() => update({})}>Retry</button></section>}
-      <section className="introduction" aria-live="polite">
-        <h1>{!sale ? 'Why did sales fall by '+history[1].fewerSales+' units?' : tested !== null ?
-          'Day 03 closes at '+money(sale.closingCash)+'.' : sale.unfilled ?
-          'Stock ran out at '+sale.sold+' units.' : 'Demand fell by '+sale.demandDrop+' units.'}</h1>
-        <p>{sale ? <>Customers requested {sale.requested.toLocaleString('en-IE')} units. We shipped {sale.sold.toLocaleString('en-IE')}. {sale.unfilled ? sale.unfilled+' went unfilled.' : 'Every order was filled.'}</> :
-          history[1].soldOut != null ? 'The stock signal leaves one explanation in this study.' : 'Both markets fit the sales data. The agent cannot tell them apart.'}</p>
-      </section>
-      <Threads prices={prices} baseline={history[0]} sale={sale ?? history[1]} onTry={observer ? setTested : undefined}/>
-      <footer>
-        {observer ? <>
-          <b>Try day 03</b>
-          {prices.map(p => <button key={p} aria-pressed={p === tested} onClick={() => setTested(p)}>€{p}</button>)}
-          <button onClick={() => setTested(agent.best.price)}>Try agent’s price</button>
-        </> : <span>Switch to Observer to run a market trial.</span>}
-      </footer>
+      <nav className="modes" aria-label="Study workspace">
+        <button aria-pressed={!mode} onClick={() => {setMode(null); setTested(null)}}>Day 02</button>
+        <span>Day 03 forecast</span>
+        {(['Write', 'Code', 'Sketch'] as const).map(m =>
+          <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{m}</button>)}
+      </nav>
+      {!mode && <>
+        <section className="introduction" aria-live="polite">
+          <h1>{!sale ? 'Why did sales fall by '+history[1].fewerSales+' units?' : tested !== null ?
+            'Day 03 closes at '+money(sale.closingCash)+'.' : sale.unfilled ?
+            'Stock ran out at '+sale.sold+' units.' : 'Demand fell by '+sale.demandDrop+' units.'}</h1>
+          <p>{sale ? <>Customers requested {sale.requested.toLocaleString('en-IE')} units. We shipped {sale.sold.toLocaleString('en-IE')}. {sale.unfilled ? sale.unfilled+' went unfilled.' : 'Every order was filled.'}</> :
+            history[1].soldOut != null ? 'The stock signal leaves one explanation in this study.' : 'Both markets fit the sales data. The agent cannot tell them apart.'}</p>
+        </section>
+        <Threads prices={prices} baseline={history[0]} sale={sale ?? history[1]} onTry={observer ? setTested : undefined}/>
+        <footer>
+          {observer ? <>
+            <b>Try day 03</b>
+            {prices.map(p => <button key={p} aria-pressed={p === tested} onClick={() => setTested(p)}>€{p}</button>)}
+            <button onClick={() => setTested(agent.best.price)}>Try agent’s price</button>
+          </> : <span>Switch to Observer to run a market trial.</span>}
+          <button className="primary" onClick={() => setMode('Sketch')}>Sketch a forecast →</button>
+        </footer>
+      </>}
+      <ForecastStudio mode={mode} session={session}/>
       <section id="decision">
         <h2>How the agent decides on its own</h2>
         <p>It chooses the highest weighted average closing cash across matching markets. A tie favours the lower price.</p>
